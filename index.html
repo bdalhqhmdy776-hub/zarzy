@@ -6,658 +6,396 @@
     <title>👑 CRAZY 👑</title>
     <style>
         :root {
-            --bg: #06060e;
-            --surface: #0f0f23;
-            --card: #16163a;
-            --border: #252550;
-            --gold: #f0a500;
-            --red: #e94560;
-            --green: #4e9f3d;
-            --purple: #8b5cf6;
-            --cyan: #06b6d4;
-            --orange: #f97316;
-            --text: #e2e2e2;
-            --muted: #888;
+            --bg: #06060e; --surface: #0f0f23; --card: #16163a; --border: #252550;
+            --gold: #f0a500; --red: #e94560; --green: #4e9f3d; --purple: #8b5cf6;
+            --cyan: #06b6d4; --orange: #f97316; --text: #e2e2e2; --muted: #888;
         }
         * { margin: 0; padding: 0; box-sizing: border-box; }
-        html, body {
-            width: 100%; height: 100%; overflow: hidden; background: #000;
-            font-family: 'Cairo', 'Arial', sans-serif; touch-action: manipulation;
-            user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
-            color: var(--text); position: fixed; top: 0; left: 0;
-        }
-        .app {
-            width: 100vw; height: 100vh; height: 100dvh; max-width: 420px; margin: 0 auto;
-            background: transparent; display: flex; flex-direction: column; position: relative; overflow: hidden;
-        }
-        .screen {
-            display: none; flex-direction: column; width: 100%; height: 100%; flex: 1;
-            overflow-y: auto; padding: 8px; gap: 5px; -webkit-overflow-scrolling: touch;
-            position: relative; z-index: 1;
-        }
+        html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Cairo', 'Arial', sans-serif; touch-action: manipulation; user-select: none; -webkit-tap-highlight-color: transparent; color: var(--text); position: fixed; top: 0; left: 0; }
+        .app { width: 100vw; height: 100vh; max-width: 420px; margin: 0 auto; display: flex; flex-direction: column; overflow: hidden; }
+
+        .fullscreen-ad-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: 9999; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        .fullscreen-ad-overlay.show { display: flex; }
+        .fullscreen-ad-overlay img, .fullscreen-ad-overlay video { width: 100%; height: 100%; object-fit: fill; position: absolute; top: 0; left: 0; }
+        .fullscreen-sound-hint { position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fff; padding: 15px 25px; border-radius: 30px; font-size: 14px; z-index: 11; font-weight: bold; border: 2px solid #f0a500; cursor: pointer; animation: pulse-hint 1.5s ease-in-out infinite; text-align: center; }
+        .fullscreen-sound-hint.hidden { display: none; }
+        @keyframes pulse-hint { 0%, 100% { box-shadow: 0 0 10px rgba(240,165,0,0.5); } 50% { box-shadow: 0 0 30px rgba(240,165,0,0.9); transform: translateX(-50%) scale(1.05); } }
+        .fullscreen-ad-skip { position: absolute; top: 15px; left: 15px; background: rgba(0,0,0,0.7); color: #fff; border: 2px solid #fff; padding: 10px 20px; border-radius: 25px; font-size: 14px; cursor: pointer; z-index: 10; font-weight: bold; opacity: 0; transition: opacity 0.5s; pointer-events: none; }
+        .fullscreen-ad-skip.visible { opacity: 1; pointer-events: auto; }
+        .fullscreen-ad-timer { position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.7); color: #fff; padding: 10px 16px; border-radius: 25px; font-size: 14px; z-index: 10; font-weight: bold; }
+
+        .screen { display: none; flex-direction: column; width: 100%; height: 100%; flex: 1; overflow-y: auto; padding: 4px; gap: 4px; position: relative; z-index: 1; }
         .screen.active { display: flex; }
-        .stars-bg {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0;
-            background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%);
-        }
-        .star {
-            position: absolute; background: #fff; border-radius: 50%;
-            animation: twinkle var(--dur) ease-in-out infinite; animation-delay: var(--delay); opacity: 0;
-        }
-        @keyframes twinkle {
-            0%, 100% { opacity: 0.2; transform: scale(1); }
-            50% { opacity: 1; transform: scale(1.5); }
-        }
-        .shooting-star {
-            position: absolute; width: 2px; height: 80px;
-            background: linear-gradient(to bottom, rgba(255,255,255,0), #fff); border-radius: 50%;
-            animation: shoot 3s linear infinite; animation-delay: var(--sdelay); opacity: 0;
-        }
-        @keyframes shoot {
-            0% { opacity: 0; transform: translate(0, 0) rotate(-45deg); }
-            5% { opacity: 1; }
-            15% { opacity: 0; transform: translate(-300px, 300px) rotate(-45deg); }
-            100% { opacity: 0; transform: translate(-300px, 300px) rotate(-45deg); }
-        }
-        .header {
-            text-align: center; padding: 10px 6px; background: rgba(22, 22, 58, 0.7);
-            backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;
-        }
+        .screen-bg-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; z-index: 0; opacity: 0.3; display: none; }
+        .header { text-align: center; padding: 10px 6px; background: rgba(22,22,58,0.7); backdrop-filter: blur(10px); border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; position: relative; z-index: 1; }
         .header h1 { font-size: 18px; color: var(--red); margin: 0; }
-        .header.admin-h { border-color: var(--gold); box-shadow: 0 0 20px rgba(240, 165, 0, 0.3); }
+        .header.admin-h { border-color: var(--gold); box-shadow: 0 0 20px rgba(240,165,0,0.3); }
         .header.admin-h h1 { color: var(--gold); }
-        .game-header-mini { text-align: center; padding: 6px; font-size: 10px; color: var(--muted); flex-shrink: 0; }
-        .btn {
-            background: var(--red); color: #fff; border: none; padding: 12px; border-radius: 20px;
-            font-size: 14px; font-weight: bold; cursor: pointer; width: 100%; font-family: inherit; flex-shrink: 0;
-        }
+
+        .btn { background: var(--red); color: #fff; border: none; padding: 10px; border-radius: 20px; font-size: 13px; font-weight: bold; cursor: pointer; width: 100%; flex-shrink: 0; transition: all 0.2s; position: relative; z-index: 1; }
         .btn:active { transform: scale(0.96); opacity: 0.85; }
-        .btn.sm { padding: 6px 12px; font-size: 11px; width: auto; border-radius: 14px; }
-        .btn.gold { background: linear-gradient(135deg, #f0a500, #d49400); color: #000; }
+        .btn.sm { padding: 7px 12px; font-size: 11px; width: auto; border-radius: 14px; }
         .btn.outline { background: transparent; border: 2px solid var(--gold); color: var(--gold); }
         .btn.cyan { background: var(--cyan); color: #000; }
         .btn.danger { background: #b91c1c; }
         .btn.purple { background: var(--purple); color: #fff; }
-        .btn-row { display: flex; gap: 5px; flex-shrink: 0; }
+        .btn-row { display: flex; gap: 5px; flex-shrink: 0; position: relative; z-index: 1; }
         .btn-row .btn { flex: 1; }
-        input, select, textarea {
-            width: 100%; padding: 12px; font-size: 14px; background: rgba(22, 22, 58, 0.7);
-            backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.1); color: #fff;
-            border-radius: 10px; text-align: center; outline: none; font-family: inherit; flex-shrink: 0;
-        }
+
+        input, select, textarea { width: 100%; padding: 10px; font-size: 13px; background: rgba(22,22,58,0.7); backdrop-filter: blur(10px); border: 2px solid rgba(255,255,255,0.1); color: #fff; border-radius: 10px; text-align: center; outline: none; flex-shrink: 0; position: relative; z-index: 1; }
         textarea { text-align: right; min-height: 60px; resize: vertical; }
-        .status-msg { text-align: center; font-size: 10px; padding: 3px; border-radius: 6px; flex-shrink: 0; }
-        .status-msg.online { color: #4e9f3d; background: rgba(5, 26, 5, 0.7); }
-        .status-msg.offline { color: #ff6b6b; background: rgba(26, 5, 5, 0.7); }
-        .pred-count-selector {
-            display: flex; align-items: center; justify-content: center; gap: 8px;
-            background: rgba(22, 22, 58, 0.7); backdrop-filter: blur(10px); border-radius: 10px;
-            padding: 6px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;
-        }
-        .pred-count-selector span { font-size: 12px; color: var(--gold); font-weight: bold; }
-        .count-btn {
-            width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold);
-            background: transparent; color: var(--gold); font-size: 16px; font-weight: bold;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-        }
-        .count-btn:active { background: var(--gold); color: #000; }
-        .count-value { font-size: 18px; font-weight: bold; color: #fff; min-width: 24px; text-align: center; }
-        .wheel-container { position: relative; width: 320px; height: 320px; margin: 5px auto; flex-shrink: 0; }
-        .wheel-center {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 70px; height: 70px; border-radius: 50%; background: rgba(240, 165, 0, 0.9);
-            display: flex; align-items: center; justify-content: center; font-size: 36px;
-            font-weight: bold; color: #000; z-index: 2; box-shadow: 0 0 25px rgba(240, 165, 0, 0.7); overflow: hidden;
-        }
+        .status-msg { text-align: center; font-size: 9px; padding: 3px; border-radius: 6px; flex-shrink: 0; position: relative; z-index: 1; }
+        .status-msg.online { color: #4e9f3d; background: rgba(5,26,5,0.7); }
+        .ad-banner { width: 100%; overflow: hidden; flex-shrink: 0; border-radius: 8px; background: rgba(22,22,58,0.4); border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; z-index: 1; }
+        .ad-banner.image-ad { height: 200px; }
+        .ad-banner.text-ad { height: 25px; }
+        .ad-banner.video-ad { height: 200px; background: #000; }
+        .ad-banner.video-ad video { width: 100%; height: 100%; object-fit: fill; border-radius: 8px; }
+        .ad-slide-image { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; }
+        .ad-slide-image img { height: 200px; width: 400px; object-fit: cover; border-radius: 8px; position: absolute; opacity: 0; transition: opacity 0.8s; }
+        .ad-slide-image img.active { opacity: 1; }
+        .ad-slide-text { white-space: nowrap; animation: marqueeRTL 28s linear infinite; font-size: 12px; font-weight: bold; color: #fff; text-shadow: 0 0 8px rgba(240,165,0,0.8); padding: 0 10px; line-height: 25px; }
+        @keyframes marqueeRTL { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+
+        .gear-icon-btn { position: absolute; top: 8px; right: 8px; width: 38px; height: 38px; border-radius: 50%; background: var(--gold); color: #000; font-size: 20px; border: none; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(240,165,0,0.5); }
+        .camera-icon-btn { position: absolute; top: 8px; left: 8px; width: 38px; height: 38px; border-radius: 50%; background: var(--purple); color: #fff; font-size: 18px; border: none; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 12px rgba(139,92,246,0.5); }
+        .gear-popup-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99; display: none; align-items: center; justify-content: center; }
+        .gear-popup-overlay.show { display: flex; }
+        .gear-popup { background: rgba(22,22,58,0.95); backdrop-filter: blur(15px); border: 2px solid var(--gold); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 15px; min-width: 180px; text-align: center; }
+        .gear-popup h3 { color: var(--gold); font-size: 16px; }
+        .gear-popup-options { display: flex; gap: 12px; justify-content: center; }
+        .gear-popup-option { width: 45px; height: 45px; border-radius: 50%; border: 2px solid var(--gold); background: transparent; color: var(--gold); font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .gear-popup-option.active { background: var(--gold); color: #000; }
+
+        .wheel-wrapper { position: relative; width: 100%; max-width: 390px; aspect-ratio: 1; margin: 0 auto; flex-shrink: 0; z-index: 1; }
+        .wheel-container { position: relative; width: 100%; height: 100%; }
+        .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 22%; height: 22%; border-radius: 50%; background: rgba(240,165,0,0.9); display: flex; align-items: center; justify-content: center; font-size: 200%; font-weight: bold; color: #000; z-index: 2; box-shadow: 0 0 25px rgba(240,165,0,0.7); overflow: hidden; }
         .wheel-center img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-        .wheel-slot {
-            position: absolute; width: 75px; height: 75px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; font-size: 50px;
-            cursor: pointer; background: rgba(22, 22, 58, 0.8); backdrop-filter: blur(5px);
-            transition: all 0.2s; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            flex-direction: column; gap: 1px;
-        }
-        .wheel-slot:active { transform: translate(-50%, -50%) scale(1.1); box-shadow: 0 0 20px rgba(240, 165, 0, 0.6); z-index: 3; }
-        .wheel-slot.veg { box-shadow: 0 0 12px rgba(78, 159, 61, 0.4); }
-        .wheel-slot.meat { box-shadow: 0 0 12px rgba(233, 69, 96, 0.4); }
-        .wheel-slot.pred-top { box-shadow: 0 0 25px rgba(255, 0, 0, 0.9); animation: pulse-evil 0.8s infinite; background: rgba(40, 10, 10, 0.9); }
-        .wheel-slot.pred-mid { box-shadow: 0 0 18px rgba(255, 140, 0, 0.7); background: rgba(40, 25, 5, 0.85); }
-        .wheel-slot.pred-none { opacity: 0.45; box-shadow: none; background: rgba(22, 22, 58, 0.5); }
-        @keyframes pulse-evil {
-            0%, 100% { box-shadow: 0 0 18px rgba(255, 0, 0, 0.7); }
-            50% { box-shadow: 0 0 35px rgba(255, 0, 0, 1); }
-        }
-        .slot-badge { font-size: 24px; line-height: 1; margin-top: 2px; }
-        .slot-prob { font-size: 10px; color: var(--gold); font-weight: bold; }
-        .gear-strip {
-            background: rgba(2, 2, 8, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 10px; padding: 6px; display: flex; gap: 3px; justify-content: center;
-            flex-wrap: wrap; min-height: 38px; align-items: center; flex-shrink: 0;
-        }
-        .gear-slot {
-            width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center;
-            justify-content: center; font-size: 15px; background: rgba(10, 10, 34, 0.7); border: 1px solid rgba(42, 42, 74, 0.5);
-        }
+        .wheel-slot { position: absolute; width: 18%; height: 18%; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; background: rgba(22,22,58,0.8); backdrop-filter: blur(5px); transition: all 0.2s; z-index: 1; top: 50%; left: 50%; transform: translate(-50%, -50%); flex-direction: column; gap: 1px; pointer-events: auto; }
+        .wheel-slot.veg { box-shadow: 0 0 12px rgba(78,159,61,0.4); }
+        .wheel-slot.meat { box-shadow: 0 0 12px rgba(233,69,96,0.4); }
+        .wheel-slot.pred-top { box-shadow: 0 0 25px rgba(255,0,0,0.9); animation: pulse-evil 0.8s infinite; background: rgba(40,10,10,0.9); }
+        .wheel-slot.pred-mid { box-shadow: 0 0 18px rgba(255,140,0,0.7); background: rgba(40,25,5,0.85); }
+        .wheel-slot.pred-none { opacity: 0.45; box-shadow: none; background: rgba(22,22,58,0.5); }
+        @keyframes pulse-evil { 0%, 100% { box-shadow: 0 0 18px rgba(255,0,0,0.7); } 50% { box-shadow: 0 0 35px rgba(255,0,0,1); } }
+        .slot-badge { font-size: 75%; }
+        .slot-prob { font-size: 32%; color: var(--gold); font-weight: bold; }
+        .slot-confidence { font-size: 28%; color: var(--cyan); }
+
+        .gear-strip { background: rgba(2,2,8,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 6px; display: flex; gap: 2px; justify-content: center; flex-wrap: wrap; min-height: 55px; align-items: center; flex-shrink: 0; margin-top: auto; z-index: 1; }
+        .gear-slot { width: 18px; height: 18px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; background: rgba(10,10,34,0.7); border: 1px solid rgba(42,42,74,0.5); }
         .gear-slot.newest { border-color: var(--gold); box-shadow: 0 0 10px var(--gold); }
-        .counter-box {
-            display: flex; justify-content: space-around; background: rgba(22, 22, 58, 0.7);
-            backdrop-filter: blur(10px); border-radius: 10px; padding: 6px;
-            border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; text-align: center;
-        }
+        .gear-slot.removed { border-color: #e94560; box-shadow: 0 0 8px rgba(233,69,96,0.6); background: rgba(40,10,10,0.6); }
+
+        .counter-box { display: flex; justify-content: space-around; background: rgba(22,22,58,0.7); backdrop-filter: blur(10px); border-radius: 10px; padding: 8px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; text-align: center; z-index: 1; }
         .counter-value { font-size: 18px; font-weight: bold; }
         .counter-value.correct { color: var(--green); }
         .counter-value.wrong { color: var(--red); }
-        .counter-label { font-size: 9px; color: var(--muted); }
-        .counter-percent { font-size: 12px; font-weight: bold; color: var(--gold); }
-        .game-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .game-card {
-            background: rgba(22, 22, 58, 0.7); backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 14px 6px;
-            text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
-        }
+        .counter-percent { font-size: 13px; font-weight: bold; color: var(--gold); }
+        .learn-log { font-size: 8px; color: var(--muted); font-family: monospace; background: rgba(2,2,8,0.7); padding: 6px; border-radius: 8px; flex-shrink: 0; max-height: 40px; overflow-y: auto; z-index: 1; }
+        .game-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 1; }
+        .game-card { background: rgba(22,22,58,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 18px 8px; text-align: center; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; transition: all 0.2s; }
         .game-card:active { transform: scale(0.95); border-color: var(--gold); }
         .game-card h3 { font-size: 13px; color: var(--gold); }
-        .game-card .game-emojis { font-size: 18px; }
-        .game-card .game-icon { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; }
-        .section {
-            background: rgba(22, 22, 58, 0.7); backdrop-filter: blur(10px); border-radius: 10px;
-            padding: 8px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;
-        }
+        .game-card .game-icon { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; font-size: 35px; display: flex; align-items: center; justify-content: center; }
+        .section { background: rgba(22,22,58,0.7); backdrop-filter: blur(10px); border-radius: 10px; padding: 8px; border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0; z-index: 1; }
         .section h3 { font-size: 13px; color: var(--gold); margin-bottom: 6px; }
         .row { display: flex; gap: 5px; align-items: center; margin-bottom: 5px; flex-wrap: wrap; }
         .row label { font-size: 10px; color: var(--muted); min-width: 55px; }
-        .row input, .row select, .row textarea { flex: 1; min-width: 70px; padding: 7px; font-size: 11px; }
-        .pass-list { max-height: 160px; overflow-y: auto; font-size: 9px; font-family: monospace; }
-        .pass-item {
-            display: flex; justify-content: space-between; align-items: center; padding: 4px;
-            border-bottom: 1px solid rgba(26, 26, 58, 0.5); gap: 3px; font-size: 8px;
-        }
-        .pass-item button { background: #b91c1c; color: #fff; border: none; padding: 2px 5px; border-radius: 4px; font-size: 8px; cursor: pointer; }
-        .game-list-item {
-            display: flex; justify-content: space-between; align-items: center; padding: 6px 8px;
-            background: rgba(10, 10, 40, 0.7); border-radius: 8px; margin-bottom: 4px; gap: 6px; font-size: 10px;
-        }
-        .game-list-item .game-list-icon { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; }
-        .game-list-item .game-list-info { flex: 1; text-align: right; }
-        .game-list-item .game-list-name { color: var(--gold); font-weight: bold; }
+        .row input, .row select { flex: 1; min-width: 60px; padding: 7px; font-size: 11px; }
+        .pass-list { max-height: 200px; overflow-y: auto; font-size: 9px; }
+        .pass-item { display: flex; justify-content: space-between; align-items: center; padding: 5px; border-bottom: 1px solid rgba(26,26,58,0.5); gap: 3px; font-size: 9px; background: rgba(10,10,40,0.5); border-radius: 6px; margin-bottom: 3px; }
+        .pass-item button { background: #b91c1c; color: #fff; border: none; padding: 3px 7px; border-radius: 4px; font-size: 8px; cursor: pointer; }
+        .pass-item button.unlock { background: var(--orange); }
+        .game-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: rgba(10,10,40,0.7); border-radius: 8px; margin-bottom: 4px; gap: 6px; font-size: 10px; border: 1px solid rgba(255,255,255,0.1); }
         .game-list-item button { background: #b91c1c; color: #fff; border: none; padding: 3px 6px; border-radius: 4px; font-size: 8px; cursor: pointer; margin: 1px; }
         .game-list-item button.edit { background: var(--purple); }
-        .learn-log {
-            font-size: 9px; color: var(--muted); font-family: monospace; background: rgba(2, 2, 8, 0.7);
-            padding: 6px; border-radius: 8px; line-height: 1.4; flex-shrink: 0; max-height: 50px; overflow-y: auto;
-        }
-        .learn-log div { padding: 1px 0; border-bottom: 1px solid rgba(17, 17, 17, 0.5); }
+        .ad-list-item { display: flex; justify-content: space-between; align-items: center; padding: 8px; background: rgba(10,10,40,0.7); border-radius: 8px; margin-bottom: 4px; gap: 6px; font-size: 10px; border: 1px solid rgba(255,255,255,0.1); }
+        .btn-delete-ad { background: #dc2626 !important; color: white !important; border: none !important; padding: 6px 10px !important; border-radius: 6px !important; cursor: pointer !important; font-size: 10px !important; font-weight: bold !important; }
+        .admin-tabs { display: flex; gap: 3px; flex-shrink: 0; margin-bottom: 6px; z-index: 1; }
+        .admin-tab { flex: 1; padding: 8px; text-align: center; background: rgba(22,22,58,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; font-size: 10px; color: var(--muted); transition: all 0.2s; }
+        .admin-tab.active { background: rgba(240,165,0,0.3); border-color: var(--gold); color: #fff; font-weight: bold; }
+        .tabs { display: flex; gap: 3px; flex-shrink: 0; z-index: 1; }
+        .tabs .tab { flex: 1; padding: 8px; text-align: center; background: rgba(22,22,58,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; font-size: 10px; color: var(--muted); transition: all 0.2s; }
+        .tabs .tab.active { background: rgba(139,92,246,0.3); border-color: var(--purple); color: #fff; font-weight: bold; }
         .spacer { flex: 1; }
-        .error-msg { color: #ff6b6b; text-align: center; font-size: 12px; flex-shrink: 0; }
-        .alert { display: none; border-radius: 10px; padding: 6px; text-align: center; font-size: 11px; font-weight: bold; flex-shrink: 0; }
-        .alert.show { display: block; }
-        .alert-info { background: rgba(5, 26, 26, 0.7); border: 2px solid var(--cyan); color: var(--cyan); }
-        .alert-cloud { background: rgba(5, 5, 30, 0.8); border: 2px solid #f0a500; color: #f0a500; }
-        .tabs { display: flex; gap: 4px; flex-shrink: 0; }
-        .tabs .tab {
-            flex: 1; padding: 8px; text-align: center; background: rgba(22, 22, 58, 0.5);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; font-size: 11px; color: var(--muted);
-        }
-        .tabs .tab.active { background: rgba(139, 92, 246, 0.3); border-color: var(--purple); color: #fff; font-weight: bold; }
-        .admin-tabs { display: flex; gap: 4px; flex-shrink: 0; margin-bottom: 5px; }
-        .admin-tab {
-            flex: 1; padding: 8px; text-align: center; background: rgba(22, 22, 58, 0.5);
-            border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; cursor: pointer; font-size: 11px; color: var(--muted);
-        }
-        .admin-tab.active { background: rgba(240, 165, 0, 0.3); border-color: var(--gold); color: #fff; font-weight: bold; }
+        .error-msg { color: #ff6b6b; text-align: center; font-size: 11px; flex-shrink: 0; z-index: 1; }
+        ::-webkit-scrollbar { width: 3px; }
+        ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+        #gameScreen { gap: 2px; padding: 2px; }
+
+        .camera-full-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.95); z-index: 9998; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        .camera-full-overlay.show { display: flex; }
+        .camera-full-overlay video { width: 100%; height: 75%; object-fit: contain; border-radius: 12px; }
+        .camera-full-overlay .cam-status { color: var(--gold); font-size: 16px; margin: 10px; text-align: center; min-height: 24px; }
+        .camera-full-overlay .cam-controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+        .camera-full-overlay .cam-controls button { padding: 10px 18px; font-size: 13px; }
     </style>
 </head>
 <body>
-    <div class="stars-bg" id="starsBg"></div>
+    <div class="fullscreen-ad-overlay" id="fullscreenAd">
+        <div class="fullscreen-ad-timer" id="fullscreenAdTimer">5</div>
+        <button class="fullscreen-ad-skip" id="fullscreenAdSkip" onclick="skipFullscreenAd()">تخطي ✕</button>
+        <div class="fullscreen-sound-hint" id="fullscreenSoundHint" onclick="unmuteFullscreenAd()">👆 المس لتشغيل الصوت 🔊</div>
+    </div>
+
+    <div class="camera-full-overlay" id="cameraFullOverlay">
+        <video id="cameraFullVideo" autoplay playsinline></video>
+        <div class="cam-status" id="camTrainingStatus">📸 جاهز</div>
+        <div class="cam-controls" id="camFullControls"></div>
+        <button class="btn sm danger" onclick="closeCameraFull()" style="margin-top:8px;width:auto;">❌ إغلاق</button>
+    </div>
+
     <div class="app" id="appRoot">
         <div class="screen active" id="loginScreen">
+            <div class="screen-bg-overlay" id="loginScreenBg"></div>
+            <div class="ad-banner image-ad" id="loginAd" style="display:none;"></div>
             <div class="spacer"></div>
             <div class="header"><h1>👑 CRAZY 👑</h1></div>
             <div class="status-msg online" id="connectionStatus">🟡</div>
             <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
-                <input type="password" id="passInput" placeholder="🔐 كلمة المرور" maxlength="30" autocomplete="off">
-                <button class="btn" id="loginBtn" onclick="cpw()">🔓 دخول</button>
+                <input type="password" id="passInput" placeholder="🔐 كلمة المرور" autocomplete="off">
+                <button class="btn" onclick="cpw()">🔓 دخول</button>
                 <p class="error-msg" id="loginError"></p>
             </div>
             <div class="spacer"></div>
         </div>
         <div class="screen" id="gameSelectScreen">
-            <div class="header"><h1>🎮 اختر اللعبة</h1><div style="font-size:9px;color:var(--muted);" id="selectUser"></div></div>
-            <div class="game-cards" style="margin-top:6px;" id="gameCardsContainer"></div>
-            <div class="btn-row" style="margin-top:6px;">
-                <button class="btn sm outline" onclick="lo()">🚪 خروج</button>
-            </div>
+            <div class="screen-bg-overlay" id="gamesScreenBg"></div>
+            <div class="ad-banner image-ad" id="gamesAd" style="display:none;"></div>
+            <div class="header"><h1>🎮 اختر اللعبة</h1><div id="selectUser" style="font-size:9px;color:var(--muted);"></div></div>
+            <div class="game-cards" id="gameCardsContainer"></div>
+            <div class="btn-row"><button class="btn sm outline" onclick="lo()">🚪 خروج</button></div>
         </div>
         <div class="screen" id="gameScreen">
-            <div class="game-header-mini" id="currentUser">لاعب: ---</div>
-            <div class="alert alert-info" id="learnAlert">🧠</div>
-            <div class="alert alert-cloud" id="cloudAlert" style="display:none;">☁️ تم رفع التعلم للسحابة</div>
-            <div class="pred-count-selector">
-                <span>عدد الاحتمالات:</span>
-                <button class="count-btn" onclick="changePredCount(-1)">−</button>
-                <span class="count-value" id="predCountDisplay">5</span>
-                <button class="count-btn" onclick="changePredCount(1)">+</button>
-            </div>
-            <div class="wheel-container" id="wheelContainer">
-                <div class="wheel-center" id="wheelCenter">🎯</div>
+            <div class="screen-bg-overlay" id="predictScreenBg"></div>
+            <div class="ad-banner text-ad" id="predictAd" style="display:none;"><div class="ad-slide-text" id="predictAdSlide"></div></div>
+            <div class="wheel-wrapper">
+                <button class="camera-icon-btn" onclick="openCameraFull()">📸</button>
+                <div class="wheel-container" id="wheelContainer"><div class="wheel-center" id="wheelCenter">🎯</div></div>
             </div>
             <div class="gear-strip" id="gearStrip"></div>
             <div class="counter-box">
-                <div><span class="counter-value correct" id="correctCount">0</span><span class="counter-label"> ✅</span></div>
+                <div><span class="counter-value correct" id="correctCount">0</span><span class="counter-label">✅</span></div>
                 <div><span class="counter-percent" id="percentDisplay">0%</span></div>
-                <div><span class="counter-value wrong" id="wrongCount">0</span><span class="counter-label"> ❌</span></div>
+                <div><span class="counter-value wrong" id="wrongCount">0</span><span class="counter-label">❌</span></div>
             </div>
-            <div class="learn-log" id="learnLog"><div>🟢</div></div>
+            <div class="learn-log" id="learnLog"><div>🟢 جاهز</div></div>
             <div class="btn-row">
-                <button class="btn sm danger" onclick="rg()">🔄</button>
-                <button class="btn sm cyan" onclick="ex()">📊</button>
-                <button class="btn sm outline" onclick="btg()">🔙</button>
+                <button class="btn sm danger" onclick="resetGame()">🔄</button>
+                <button class="btn sm cyan" onclick="exportData()">📊</button>
+                <button class="btn sm purple" onclick="openCameraFull()">📸 كاميرا</button>
+                <button class="btn sm outline" onclick="backToGames()">🔙</button>
             </div>
         </div>
         <div class="screen" id="adminScreen">
             <div class="header admin-h"><h1>👑 لوحة التحكم</h1></div>
             <div class="status-msg online" id="adminConnStatus">🟡</div>
             <div class="admin-tabs">
-                <div class="admin-tab active" onclick="switchAdminTab('players')">👥 اللاعبين</div>
+                <div class="admin-tab active" onclick="switchAdminTab('players')">👥 المشتركين</div>
                 <div class="admin-tab" onclick="switchAdminTab('games')">🎮 البرامج</div>
+                <div class="admin-tab" onclick="switchAdminTab('ads')">📢 الإعلانات</div>
+                <div class="admin-tab" onclick="switchAdminTab('patterns')">📊 الأنماط</div>
             </div>
             <div id="adminPlayersTab">
-                <div class="section">
-                    <h3>➕ إضافة لاعب جديد</h3>
-                    <div class="row"><label>المعرف:</label><input type="text" id="newId" placeholder="اسم"></div>
-                    <div class="row"><label>المفتاح:</label><input type="text" id="newKey" placeholder="المفتاح"></div>
+                <div class="section"><h3>➕ إضافة مشترك جديد</h3>
+                    <div class="row"><label>المعرف:</label><input type="text" id="newId" placeholder="اسم المشترك"></div>
+                    <div class="row"><label>المفتاح:</label><input type="text" id="newKey" placeholder="المفتاح السري"></div>
                     <div class="row"><label>النمط:</label><select id="newMode"><option value="fixed">ثابت</option><option value="day">يومي</option><option value="hour">ساعي</option><option value="month">شهري</option></select></div>
                     <div class="row"><label>ساعات:</label><input type="number" id="newHours" value="0" min="0"></div>
                     <div class="row"><label>أيام:</label><input type="number" id="newDays" value="0" min="0"></div>
-                    <button class="btn sm" style="background:#f97316;" onclick="ap()">✅ إضافة للسحابة</button>
+                    <button class="btn sm" style="background:#f97316;" onclick="addPlayer()">✅ إضافة</button>
                 </div>
-                <div class="section" style="flex:1;display:flex;flex-direction:column;min-height:100px;">
-                    <h3>📋 اللاعبين (<span id="passCount">0</span>/200)</h3>
-                    <div class="pass-list" id="passList" style="flex:1;"></div>
-                    <div class="btn-row" style="margin-top:5px;">
-                        <button class="btn sm danger" onclick="da_()">🗑 الكل</button>
-                        <button class="btn sm" style="background:#f97316;" onclick="rad_()">🔓 فك</button>
-                    </div>
+                <div class="section" style="flex:1;min-height:150px;"><h3>📋 المشتركين (<span id="passCount">0</span>)</h3><div class="pass-list" id="passList"></div>
+                    <div class="btn-row" style="margin-top:6px;"><button class="btn sm danger" onclick="deleteAllPlayers()">🗑 حذف الكل</button><button class="btn sm" style="background:#f97316;" onclick="unlockAllPlayers()">🔓 فك الكل</button></div>
                 </div>
             </div>
             <div id="adminGamesTab" style="display:none;">
-                <div class="tabs" id="settingsTabs">
-                    <div class="tab active" onclick="switchSettingsTab('list')">📋 البرامج</div>
-                    <div class="tab" onclick="switchSettingsTab('add')">➕ إضافة</div>
+                <div class="tabs" id="gamesTabs">
+                    <div class="tab active" onclick="switchGamesTab('list')">📋 البرامج</div>
+                    <div class="tab" onclick="switchGamesTab('add')">➕ إضافة</div>
                 </div>
-                <div class="section" id="settingsList" style="flex:1;">
-                    <h3>🎮 البرامج الحالية</h3>
-                    <div id="gameListContainer" style="max-height:300px;overflow-y:auto;"></div>
-                </div>
-                <div class="section" id="settingsForm" style="display:none;flex:1;">
-                    <h3 id="settingsFormTitle">➕ إضافة برنامج جديد</h3>
+                <div class="section" id="gamesListSection" style="flex:1;min-height:200px;"><h3>🎮 البرامج الحالية</h3><div id="gameListContainer" style="max-height:250px;overflow-y:auto;"></div></div>
+                <div class="section" id="gamesFormSection" style="display:none;flex:1;">
+                    <h3 id="gamesFormTitle">➕ إضافة برنامج جديد</h3>
                     <input type="hidden" id="editGameKey" value="">
                     <div class="row"><label>المفتاح:</label><input type="text" id="gameKey" placeholder="مثلاً: zena"></div>
                     <div class="row"><label>الاسم:</label><input type="text" id="gameName" placeholder="مثلاً: 🎯 زينا لايف"></div>
-                    <div class="row"><label>صورة:</label><input type="text" id="gameImage" placeholder="رابط صورة (URL) أو إيموجي"></div>
+                    <div class="row"><label>صورة:</label><input type="text" id="gameImage" placeholder="رابط أو إيموجي"></div>
                     <div class="row"><label>الخضار:</label><input type="text" id="gameVeg" placeholder="🥕,🌽,🍅,🌶"></div>
                     <div class="row"><label>اللحوم:</label><input type="text" id="gameMeat" placeholder="🍤,🐮,🐟,🐤"></div>
-                    <div class="row"><label>الساعة:</label><textarea id="gameClock" placeholder="الساعة 12: 🥕&#10;الساعة 1:30: 🍤&#10;الساعة 3: 🍅&#10;الساعة 4:30: 🍗&#10;الساعة 6: 🌽&#10;الساعة 7:30: 🥩&#10;الساعة 9: 🥦&#10;الساعة 10:30: 🐟"></textarea></div>
-                    <div class="btn-row">
-                        <button class="btn sm purple" onclick="saveGame()">💾 حفظ</button>
-                        <button class="btn sm danger" onclick="cancelEdit()">❌ إلغاء</button>
-                    </div>
+                    <div class="row"><label>الساعة:</label><textarea id="gameClock" placeholder="الساعة 12: 🥕&#10;الساعة 1:30: 🍤&#10;..."></textarea></div>
+                    <div class="row"><label>طول الشريط:</label><input type="number" id="gameStripLen" value="21" min="5" max="50"></div>
+                    <div class="btn-row"><button class="btn sm purple" onclick="saveGame()">💾 حفظ</button><button class="btn sm danger" onclick="cancelGameEdit()">❌ إلغاء</button></div>
                 </div>
             </div>
-            <button class="btn outline" onclick="gtl()" style="margin-top:5px;">🚪 خروج</button>
+            <div id="adminAdsTab" style="display:none;">
+                <div class="section"><h3>➕ إضافة إعلان</h3>
+                    <div class="row"><label>النوع:</label><select id="adType"><option value="image">🖼️ صورة</option><option value="text">📝 نص</option><option value="video">🎬 فيديو</option><option value="background">🎨 خلفية</option><option value="fullscreen">📱 ملء الشاشة</option></select></div>
+                    <div class="row"><label>المكان:</label><select id="adPlace"><option value="login">🔐 الدخول</option><option value="games">🎮 البرامج</option><option value="predict">🎯 التوقعات</option></select></div>
+                    <div class="row"><label>المحتوى:</label><input type="text" id="adContent" placeholder="رابط أو نص"></div>
+                    <button class="btn sm" style="background:#f97316;" onclick="addAd()">✅ إضافة</button>
+                </div>
+                <div class="section" style="flex:1;min-height:150px;"><h3>📋 الإعلانات (<span id="adCountDisplay">0</span>)</h3><div id="adListContainer" style="max-height:250px;overflow-y:auto;"></div>
+                    <div class="btn-row" style="margin-top:6px;"><button class="btn sm danger" onclick="deleteAllAds()">🗑 مسح الكل</button></div>
+                </div>
+            </div>
+            <div id="adminPatternsTab" style="display:none;">
+                <div class="section"><h3>📊 الأنماط</h3>
+                    <div class="row"><label>البرنامج:</label><select id="patternGameSelect" onchange="loadPatterns()"><option value="">اختر</option></select></div>
+                    <div class="row"><label>النوع:</label><select id="patternTypeSelect" onchange="loadPatterns()"><option value="all">كل التسجيلات</option><option value="normal">عادي</option><option value="vegOnly">خضار فقط</option></select></div>
+                </div>
+                <div class="section"><div id="patternListContainer" style="max-height:300px;overflow-y:auto;"></div><button class="btn sm danger" onclick="clearPatterns()" style="margin-top:6px;">🗑 مسح</button></div>
+            </div>
+            <button class="btn outline" onclick="goToLogin()">🚪 خروج</button>
         </div>
     </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
-<script>
-(function createStars() {
-    const bg = document.getElementById('starsBg');
-    for (let i = 0; i < 120; i++) {
-        const star = document.createElement('div'); star.className = 'star';
-        const size = Math.random() * 2.5 + 1;
-        star.style.width = size + 'px'; star.style.height = size + 'px';
-        star.style.left = Math.random() * 100 + '%'; star.style.top = Math.random() * 100 + '%';
-        star.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
-        star.style.setProperty('--delay', Math.random() * 5 + 's');
-        bg.appendChild(star);
-    }
-    for (let i = 0; i < 3; i++) {
-        const shoot = document.createElement('div'); shoot.className = 'shooting-star';
-        shoot.style.left = Math.random() * 80 + '%'; shoot.style.top = Math.random() * 40 + '%';
-        shoot.style.setProperty('--sdelay', (Math.random() * 8 + i * 4) + 's');
-        bg.appendChild(shoot);
-    }
-})();
+    <div class="gear-popup-overlay" id="gearPopupOverlay" onclick="closeGearPopup(event)">
+        <div class="gear-popup" onclick="event.stopPropagation()">
+            <h3>⚙️ عدد الاحتمالات</h3>
+            <div class="gear-popup-options">
+                <button class="gear-popup-option" data-count="4" onclick="setPredCount(4)">4</button>
+                <button class="gear-popup-option active" data-count="5" onclick="setPredCount(5)">5</button>
+                <button class="gear-popup-option" data-count="6" onclick="setPredCount(6)">6</button>
+            </div>
+            <button class="btn sm outline" onclick="document.getElementById('gearPopupOverlay').classList.remove('show')">إغلاق</button>
+        </div>
+    </div>
 
-const firebaseConfig = {
-    apiKey: "AIzaSyB9rN0N-0YlO5lW5l5l5l5l5l5l5l5l5l5",
-    authDomain: "hamdi-791e5.firebaseapp.com",
-    databaseURL: "https://hamdi-791e5-default-rtdb.firebaseio.com",
-    projectId: "hamdi-791e5",
-    storageBucket: "hamdi-791e5.appspot.com",
-    messagingSenderId: "123456789012",
-    appId: "1:123456789012:web:abcdef1234567890"
-};
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+    <script>
+    let fsAdTimer = null, fsAdSec = 5, fsVideo = null;
+    function showFullscreenAd() { const fa = Object.values(ADS).filter(a => a.type === 'fullscreen'); if (!fa.length) return; const ad = fa[Math.floor(Math.random() * fa.length)]; const ov = document.getElementById('fullscreenAd'), ti = document.getElementById('fullscreenAdTimer'), sk = document.getElementById('fullscreenAdSkip'), sh = document.getElementById('fullscreenSoundHint'); ov.innerHTML = ''; ov.appendChild(ti); ov.appendChild(sk); ov.appendChild(sh); fsVideo = null; sh.classList.remove('hidden'); if (ad.content.match(/\.(mp4|webm|ogg)$/i)) { const v = document.createElement('video'); v.src = ad.content; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.style.cssText = 'width:100%;height:100%;object-fit:fill;position:absolute;top:0;left:0;'; v.play().catch(() => {}); ov.appendChild(v); fsVideo = v; } else { const img = document.createElement('img'); img.src = ad.content; img.style.cssText = 'width:100%;height:100%;object-fit:fill;position:absolute;top:0;left:0;'; ov.appendChild(img); sh.classList.add('hidden'); } ov.classList.add('show'); fsAdSec = 5; ti.textContent = fsAdSec; sk.classList.remove('visible'); if (fsAdTimer) clearInterval(fsAdTimer); fsAdTimer = setInterval(() => { fsAdSec--; ti.textContent = fsAdSec; if (fsAdSec <= 0) { clearInterval(fsAdTimer); sk.classList.add('visible'); ti.textContent = '▶'; } }, 1000); }
+    function unmuteFullscreenAd() { if (fsVideo && fsVideo.muted) { fsVideo.muted = false; fsVideo.play().catch(() => {}); const sh = document.getElementById('fullscreenSoundHint'); sh.textContent = '🔊 الصوت شغال ✓'; sh.style.borderColor = '#4e9f3d'; setTimeout(() => sh.classList.add('hidden'), 1500); } }
+    function skipFullscreenAd() { if (fsAdSec > 0) return; if (fsAdTimer) clearInterval(fsAdTimer); if (fsVideo) { fsVideo.pause(); fsVideo = null; } document.getElementById('fullscreenAd').classList.remove('show'); }
 
-let db = null, on = false;
-function ifb() {
-    try {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        db = firebase.database(); on = true; uc(true);
-        firebase.database().ref('.info/connected').on('value', s => { on = s.val() === true; uc(on); });
-    } catch (e) { on = false; uc(false); }
-}
-function uc(o) {
-    const s1 = document.getElementById('connectionStatus');
-    if (s1) { s1.textContent = o ? '🟢' : '🔴'; s1.className = o ? 'status-msg online' : 'status-msg offline'; }
-    const s2 = document.getElementById('adminConnStatus');
-    if (s2) { s2.textContent = o ? '🟢' : '🔴'; s2.className = o ? 'status-msg online' : 'status-msg offline'; }
-}
+    const fc = { apiKey: "AIzaSyB9rN0N-0YlO5lW5l5l5l5l5l5l5l5l5", authDomain: "hamdi-791e5.firebaseapp.com", databaseURL: "https://hamdi-791e5-default-rtdb.firebaseio.com", projectId: "hamdi-791e5", storageBucket: "hamdi-791e5.appspot.com", messagingSenderId: "123456789012", appId: "1:123456789012:web:abcdef1234567890" };
+    let db = null, isOnline = false;
+    const ls = (k, f = null) => { try { return JSON.parse(localStorage.getItem(k)) || f; } catch (e) { return f; } };
+    const ss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const ADMIN = 'Admin@Khal2024';
+    const DEF_GAMES = { zena: { n: '🎯 زينا لايف', v: ['🥕','🌽','🍅','🌶'], m: ['🍤','🐮','🐟','🐤'], a: ['🥕','🌽','🌶','🍅','🍤','🐮','🐟','🐤'], clock: ['🐤','🍅','🐮','🌶','🐟','🌽','🍤','🥕'], img: '', sl: 21 }, yoho: { n: '🎯 يوهو لايف', v: ['🥕','🌽','🍅','🌶'], m: ['🍤','🐮','🐟','🐤'], a: ['🥕','🌽','🍅','🌶','🍤','🐮','🐟','🐤'], clock: ['🐤','🍅','🐮','🌶','🐟','🌽','🍤','🥕'], img: '', sl: 15 }, berti: { n: '🎯 برتي ستار', v: ['🥕','🌽','🍅','🥦'], m: ['🍤','🍗','🥩','🐟'], a: ['🥕','🌽','🍅','🥦','🍤','🍗','🥩','🐟'], clock: ['🥕','🍤','🍅','🍗','🌽','🥩','🥦','🐟'], img: '', sl: 25 }, majles: { n: '🎯 المجلس', v: ['🥕','🌽','🍅','🥦'], m: ['🍤','🍗','🥩','🐟'], a: ['🥕','🌽','🍅','🥦','🍤','🍗','🥩','🐟'], clock: ['🥕','🍤','🍅','🍗','🌽','🥩','🥦','🐟'], img: '', sl: 20 } };
+    let G = ls('kf_games', DEF_GAMES);
+    let ADS = ls('kf_ads', {});
+    let cu = null, cg = null;
+    let gs = { strip: [], allH: [], v: [], m: [], a: [], ck: [], co: 0, wr: 0, pc: 5, sl: 21, lp: {}, lt: {}, lq: {}, vtm: {}, mtv: {}, am: {}, sc: {}, vc: 0, mc: 0, tf: {} };
+    let ll = [];
+    let aiMemory = { recentPatterns: [], vegMeatTransitions: {}, stripMathScores: {}, confidenceHistory: [] };
+    let cameraModels = {};
+    let cameraStream = null, cameraInterval = null, isTraining = false;
 
-const DEFAULT_GAMES = {
-    zena: { n: '🎯 زينا لايف', v: ['🥕','🌽','🍅','🌶'], m: ['🍤','🐮','🐟','🐤'], a: ['🥕','🌽','🌶','🍅','🍤','🐮','🐟','🐤'], clock: ['🐤','🍅','🐮','🌶','🐟','🌽','🍤','🥕'], img: '' },
-    yoho: { n: '🎯 يوهو لايف', v: ['🥕','🌽','🍅','🌶'], m: ['🍤','🐮','🐟','🐤'], a: ['🥕','🌽','🍅','🌶','🍤','🐮','🐟','🐤'], clock: ['🐤','🍅','🐮','🌶','🐟','🌽','🍤','🥕'], img: '' },
-    berti: { n: '🎯 برتي ستار', v: ['🥕','🌽','🍅','🥦'], m: ['🍤','🍗','🥩','🐟'], a: ['🥕','🌽','🍅','🥦','🍤','🍗','🥩','🐟'], clock: ['🥕','🍤','🍅','🍗','🌽','🥩','🥦','🐟'], img: '' },
-    majles: { n: '🎯 المجلس', v: ['🥕','🌽','🍅','🥦'], m: ['🍤','🍗','🥩','🐟'], a: ['🥕','🌽','🍅','🥦','🍤','🍗','🥩','🐟'], clock: ['🥕','🍤','🍅','🍗','🌽','🥩','🥦','🐟'], img: '' }
-};
+    function gdf() { const d = [navigator.userAgent || '', screen.width + '', new Date().getTimezoneOffset() + ''].join('|'); let h = 0; for (let i = 0; i < d.length; i++) h = ((h << 5) - h) + d.charCodeAt(i); return 'D' + Math.abs(h).toString(36).toUpperCase(); }
+    const devId = gdf();
+    function gtk(b, m) { const n = new Date(), p = v => ('' + v).padStart(2, '0'); if (m === 'hour') return `${b}_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}${p(n.getHours())}`; if (m === 'day') return `${b}_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}`; if (m === 'month') return `${b}_${n.getFullYear()}${p(n.getMonth()+1)}`; return `${b}_static`; }
+    function cex(p) { if (!p.createdAt) return { ex: false, rm: 'غير محدود' }; const cr = new Date(p.createdAt), nw = new Date(); let mh = Infinity; if (p.maxHours > 0) mh = p.maxHours; if (p.maxDays > 0) mh = Math.min(mh, p.maxDays * 24); if (mh === Infinity) return { ex: false, rm: 'غير محدود' }; const rm = new Date(cr.getTime() + mh * 3600000) - nw; if (rm <= 0) return { ex: true, rm: 'منتهي' }; const rh = Math.floor(rm / 3600000); return { ex: false, rm: rh > 23 ? Math.floor(rh / 24) + ' يوم' : rh + ' ساعة' }; }
 
-const GK = 'kf_games', PK = 'kf_';
-const ls = (k, f = null) => { try { return JSON.parse(localStorage.getItem(k)) || f; } catch (e) { return f; } };
-const ss = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-function loadGames() {
-    let games = ls(GK, null);
-    if (!games || !Object.keys(games).length) { games = JSON.parse(JSON.stringify(DEFAULT_GAMES)); ss(GK, games); }
-    for (const [k, g] of Object.entries(games)) {
-        if (!g.a) g.a = [...(g.v||[]), ...(g.m||[])];
-        if (!g.img) g.img = '';
-        if (!g.clock || g.clock.length < 8) g.clock = [...g.a.slice(0, 8)];
-    }
-    return games;
-}
-function saveGames(games) { ss(GK, games); if (on && db) db.ref('games').set(games).catch(() => {}); }
-let G = loadGames();
+    function recPat(ws) { if (gs.strip.length < 4) return; const ap = JSON.parse(localStorage.getItem('kf_pat') || '{}'); if (!ap[cg]) ap[cg] = { n: {}, v: {} }; const l4 = gs.strip.slice(-4), pk = l4.join(','); if (!ap[cg].n[pk]) ap[cg].n[pk] = { s: l4, r: {}, t: 0, vc: 0, mc: 0 }; ap[cg].n[pk].r[ws] = (ap[cg].n[pk].r[ws] || 0) + 1; ap[cg].n[pk].t++; ap[cg].n[pk].vc = l4.filter(s => gs.v.includes(s)).length; ap[cg].n[pk].mc = l4.filter(s => gs.m.includes(s)).length; if (gs.v.includes(ws)) { const lv = []; for (let i = gs.strip.length - 1; i >= 0 && lv.length < 4; i--) { if (gs.v.includes(gs.strip[i])) lv.unshift(gs.strip[i]); } if (lv.length >= 4) { const pkv = lv.join(','); if (!ap[cg].v[pkv]) ap[cg].v[pkv] = { s: lv, r: {}, t: 0, tp: 'v' }; ap[cg].v[pkv].r[ws] = (ap[cg].v[pkv].r[ws] || 0) + 1; ap[cg].v[pkv].t++; ap[cg].v[pkv].hm = gs.strip.some(s => gs.m.includes(s)); ap[cg].v[pkv].vr = Math.round((gs.strip.filter(s => gs.v.includes(s)).length / gs.strip.length) * 100); } } localStorage.setItem('kf_pat', JSON.stringify(ap)); if (isOnline && db) db.ref('pat/' + cg).set(ap[cg]).catch(() => {}); 
+    aiMemory.recentPatterns.push({ pattern: l4, result: ws, timestamp: Date.now() }); if (aiMemory.recentPatterns.length > 50) aiMemory.recentPatterns.shift();
+    const prevType = gs.strip.length >= 2 ? (gs.v.includes(gs.strip[gs.strip.length-2]) ? 'veg' : 'meat') : 'veg'; const currType = gs.v.includes(ws) ? 'veg' : 'meat'; const transKey = prevType + '_to_' + currType; aiMemory.vegMeatTransitions[transKey] = (aiMemory.vegMeatTransitions[transKey] || 0) + 1;
+    const preds = getPreds(); const wasCorrect = preds.some(p => p.e === ws); aiMemory.confidenceHistory.push({ correct: wasCorrect, confidence: wasCorrect ? 85 : 25, timestamp: Date.now() }); if (aiMemory.confidenceHistory.length > 30) aiMemory.confidenceHistory.shift(); }
 
-const BR = { '🥕':['🍅','🌽'],'🌽':['🥕','🥦'],'🥦':['🍅','🌽'],'🍅':['🥕','🥦'],'🌶':['🥕','🌽','🍅'],'🍤':['🌽','🥕'],'🐮':['🌽','🍅'],'🐟':['🍅','🥦'],'🐤':['🍅','🥦'],'🍗':['🌽','🍅'],'🥩':['🍅','🥦'],'🍇':['🍓','🥬'],'🥬':['🍇','🌽'],'🍓':['🍇','🥕'],'🐙':['🐟','🍤'],'🦐':['🐟','🥩'],'🐠':['🐟','🍅'],'🐔':['🐤','🥬'] };
-const RR = { '🌽':{2:['🍅','🥕'],3:['🍅','🥕'],4:['🍅','🥕']},'🥦':{2:['🥕','🍅'],3:['🥕','🍅'],4:['🥕','🍅']},'🍅':{2:['🌽','🥦'],3:['🌽','🥦'],4:['🌽','🥦']},'🥕':{2:['🍅','🌽'],3:['🍅','🌽'],4:['🍅','🌽']} };
-const TR = { '🍤':{d:'🌽'},'🐮':{d:'🍅'},'🐟':{d:'🍅'},'🐤':{d:'🍅'},'🍗':{d:'🍅'},'🥩':{d:'🥦'},'🐙':{d:'🍤'},'🦐':{d:'🥩'},'🐠':{d:'🍅'},'🐔':{d:'🥬'} };
-const AD = 'Admin@Khal2024', MK = 'AdminMasterKey2024';
+    function svLrn() { const st = alyz(); const ld = { p: st.p || {}, t: st.t || {}, q: st.q || {}, vm: st.vm || {}, mv: st.mv || {}, am: st.am || {}, tf: st.tf || {}, sc: st.sc || {}, vc: st.vc || 0, mc: st.mc || 0 }; localStorage.setItem('kf_lrn_' + cg, JSON.stringify(ld)); Object.assign(gs, { lp: ld.p, lt: ld.t, lq: ld.q, vtm: ld.vm, mtv: ld.mv, am: ld.am, tf: ld.tf, sc: ld.sc, vc: ld.vc, mc: ld.mc }); }
+    function alyz() { const s = gs.strip, ah = gs.allH || []; const st = { sc: { ...gs.sc }, vc: gs.vc, mc: gs.mc, p: { ...gs.lp }, t: { ...gs.lt }, q: { ...gs.lq }, vm: { ...gs.vtm }, mv: { ...gs.mtv }, am: { ...gs.am }, tf: { ...gs.tf }, cs: {}, ra: {} }; if (ah.length > gs.sl) { const rm = ah[ah.length - gs.sl - 1]; if (rm && !s.includes(rm)) st.ra = { sym: rm, tp: gs.v.includes(rm) ? 'v' : 'm' }; } if (s.length < 2) return st; for (const x of s) { st.sc[x] = (st.sc[x] || 0) + 1; if (gs.v.includes(x)) st.vc++; if (gs.m.includes(x)) st.mc++; } for (let i = 1; i < s.length; i++) { const pk = s[i-1] + '>' + s[i]; st.p[pk] = (st.p[pk] || 0) + 1; if (gs.v.includes(s[i-1]) && gs.m.includes(s[i])) st.vm[pk] = (st.vm[pk] || 0) + 1; if (gs.m.includes(s[i-1]) && gs.v.includes(s[i])) st.mv[pk] = (st.mv[pk] || 0) + 1; if (gs.m.includes(s[i-1])) { const ak = s[i-1] + '>' + s[i]; if (!st.am[ak]) st.am[ak] = { c: 0, ns: {} }; st.am[ak].c++; if (i + 1 < s.length) { const na = s[i] + '→' + s[i+1]; st.am[ak].ns[na] = (st.am[ak].ns[na] || 0) + 1; } } if (i >= 2) { const tk = s[i-2] + ',' + s[i-1] + '>' + s[i]; st.t[tk] = (st.t[tk] || 0) + 1; } if (i >= 3) { const qk = s[i-3] + ',' + s[i-2] + ',' + s[i-1] + '>' + s[i]; st.q[qk] = (st.q[qk] || 0) + 1; } } for (const sym of gs.a) { if (st.sc[sym] >= 3) { const f = {}; for (let i = 1; i < s.length; i++) { if (s[i-1] === sym) f[s[i]] = (f[s[i]] || 0) + 1; } st.tf[sym] = Object.entries(f).sort((a, b) => b[1] - a[1]).slice(0, 3); } } let cc = 1; for (let i = 1; i < s.length; i++) { if (s[i] === s[i-1]) cc++; else { if (cc >= 2) st.cs[s[i-1]] = Math.max(st.cs[s[i-1]] || 0, cc); cc = 1; } } if (cc >= 2) st.cs[s[s.length-1]] = Math.max(st.cs[s[s.length-1]] || 0, cc); return st; }
 
-function gtp(b, m) {
-    const n = new Date(), p = v => ('' + v).padStart(2, '0');
-    if (m === 'hour') return `${b}_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}${p(n.getHours())}`;
-    if (m === 'day') return `${b}_${n.getFullYear()}${p(n.getMonth()+1)}${p(n.getDate())}`;
-    if (m === 'month') return `${b}_${n.getFullYear()}${p(n.getMonth()+1)}`;
-    return `${b}_static`;
-}
-function gex(pe) {
-    if (!pe.createdAt) return { ex: false, rm: 'غير محدود' };
-    const cr = new Date(pe.createdAt), nw = new Date(); let mh = Infinity;
-    if (pe.maxHours > 0) mh = pe.maxHours;
-    if (pe.maxDays > 0) mh = Math.min(mh, pe.maxDays * 24);
-    if (mh === Infinity) return { ex: false, rm: 'غير محدود' };
-    const rm = new Date(cr.getTime() + mh * 3600000) - nw;
-    if (rm <= 0) return { ex: true, rm: 'منتهي' };
-    const rh = Math.floor(rm / 3600000);
-    return { ex: false, rm: rh > 23 ? Math.floor(rh / 24) + ' يوم' : rh + ' ساعة' };
-}
-const dfp = () => {
-    const c = [navigator.userAgent || '', screen.width + '', new Date().getTimezoneOffset() + ''].join('|');
-    let h = 0; for (let i = 0; i < c.length; i++) h = ((h << 5) - h) + c.charCodeAt(i);
-    return 'D' + Math.abs(h).toString(36).toUpperCase();
-};
-const CD = dfp();
+    function rule_removedSymbol(rm, st) { const scores = {}; if (!rm || !rm.sym) return scores; const followers = st.tf[rm.sym] || []; followers.forEach(([sym, count]) => { scores[sym] = (scores[sym] || 0) + 45 + (count * 8); }); const oppositeType = rm.tp === 'v' ? gs.m : gs.v; oppositeType.forEach(sym => { scores[sym] = (scores[sym] || 0) + 35; }); const lastIdx = gs.allH.lastIndexOf(rm.sym); if (lastIdx >= 0 && lastIdx < gs.allH.length - 1) { const nextSym = gs.allH[lastIdx + 1]; scores[nextSym] = (scores[nextSym] || 0) + 55; } return scores; }
+    function rule_stripMath(s) { const scores = {}; if (s.length < 3) return scores; const freq = {}; s.forEach(sym => freq[sym] = (freq[sym] || 0) + 1); const distances = {}; gs.a.forEach(sym => { const positions = []; s.forEach((s2, i) => { if (s2 === sym) positions.push(i); }); if (positions.length >= 2) { let totalDist = 0; for (let i = 1; i < positions.length; i++) { totalDist += positions[i] - positions[i-1]; } distances[sym] = totalDist / (positions.length - 1); scores[sym] = (scores[sym] || 0) + Math.min(40, (20 - distances[sym]) * 2); } }); const vegCount = s.filter(sym => gs.v.includes(sym)).length; const vegRatio = vegCount / s.length; if (vegRatio > 0.6) { gs.m.forEach(sym => scores[sym] = (scores[sym] || 0) + 45); } else if (vegRatio < 0.4) { gs.v.forEach(sym => scores[sym] = (scores[sym] || 0) + 45); } const recentWeight = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]; for (let i = Math.max(0, s.length - 10); i < s.length; i++) { const weight = recentWeight[s.length - 1 - i] || 0.1; scores[s[i]] = (scores[s[i]] || 0) + Math.round(weight * 25); } return scores; }
+    function rule_vegMeatBridge(l1, st) { const scores = {}; const s = gs.strip; if (gs.v.includes(l1)) { Object.entries(st.vm).forEach(([key, count]) => { if (key.startsWith(l1 + '>')) { const target = key.split('>')[1]; scores[target] = (scores[target] || 0) + 40 + (count * 5); } }); const vegPositions = []; s.forEach((sym, i) => { if (gs.v.includes(sym)) vegPositions.push(i); }); vegPositions.forEach(pos => { if (pos < s.length - 1 && gs.m.includes(s[pos + 1])) { scores[s[pos + 1]] = (scores[s[pos + 1]] || 0) + 30; } }); } else { Object.entries(st.mv).forEach(([key, count]) => { if (key.startsWith(l1 + '>')) { const target = key.split('>')[1]; scores[target] = (scores[target] || 0) + 40 + (count * 5); } }); } const lastType = gs.v.includes(l1) ? 'veg' : 'meat'; const totalTransitions = Object.values(aiMemory.vegMeatTransitions).reduce((a, b) => a + b, 0) || 1; Object.entries(aiMemory.vegMeatTransitions).forEach(([key, count]) => { const [from, , to] = key.split('_'); if (from === lastType) { const ratio = count / totalTransitions; const targetSyms = to === 'veg' ? gs.v : gs.m; targetSyms.forEach(sym => { scores[sym] = (scores[sym] || 0) + Math.round(ratio * 50); }); } }); return scores; }
+    function rule_aiInstantLearning(l1, l2, l3, st) { const scores = {}; const recentCorrect = aiMemory.confidenceHistory.filter(h => h.correct).length; const totalRecent = aiMemory.confidenceHistory.length || 1; const aiAccuracy = recentCorrect / totalRecent; const aiWeight = Math.round(aiAccuracy * 40); aiMemory.recentPatterns.forEach(entry => { const similarity = calculatePatternSimilarity(entry.pattern, [l3, l2, l1].filter(Boolean)); if (similarity > 0.5) { scores[entry.result] = (scores[entry.result] || 0) + Math.round(similarity * 60) + aiWeight; } }); const recentMistakes = aiMemory.confidenceHistory.filter(h => !h.correct).length; if (recentMistakes > 3) { const allSyms = [...gs.a]; const shuffled = allSyms.sort(() => Math.random() - 0.5); shuffled.slice(0, 3).forEach(sym => { scores[sym] = (scores[sym] || 0) + 20; }); } return scores; }
+    function calculatePatternSimilarity(pattern1, pattern2) { if (!pattern1 || !pattern2 || pattern1.length === 0 || pattern2.length === 0) return 0; let matches = 0; const minLen = Math.min(pattern1.length, pattern2.length); for (let i = 0; i < minLen; i++) { if (pattern1[i] === pattern2[i]) matches++; } return matches / minLen; }
 
-async function cgp() { if (!db || !on) return null; try { return (await db.ref('players').once('value')).val() || {}; } catch (e) { return null; } }
-async function csp(id, d) { if (!db || !on) return false; try { await db.ref('players/' + id).set(d); return true; } catch (e) { return false; } }
-async function cdp(id) { if (!db || !on) return false; try { await db.ref('players/' + id).remove(); return true; } catch (e) { return false; } }
-async function cda() { if (!db || !on) return false; try { await db.ref('players').remove(); return true; } catch (e) { return false; } }
+    function getPreds() { const hv = Math.ceil(gs.pc / 2), hm = gs.pc - hv; const s = gs.strip; if (s.length === 0) { const d = []; for (let i = 0; i < hv; i++) d.push({ e: gs.v[i] || '🥕', p: 35, c: 30 }); for (let i = 0; i < hm; i++) d.push({ e: gs.m[i] || '🍤', p: 25, c: 30 }); return d; } const st = alyz(), l1 = s[s.length-1], l2 = s.length >= 2 ? s[s.length-2] : null, l3 = s.length >= 3 ? s[s.length-3] : null; const pr = [], u = new Set(); let vc = 0, mc = 0; const allScores = {};
+    const ap = (sym, score, confidence = 50) => { if (u.has(sym) || !gs.a.includes(sym)) return; const t = gs.v.includes(sym) ? 'v' : 'm'; if (t === 'v' && vc >= hv) return; if (t === 'm' && mc >= hm) return; allScores[sym] = (allScores[sym] || 0) + score; };
+    if (st.ra.sym) { const rf = st.tf[st.ra.sym] || []; for (const [s2, c] of rf) ap(s2, 45 + c * 8, 55); }
+    const tg = st.tf[l1] || []; for (const [s2, c] of tg) ap(s2, 60 + c * 10, 60);
+    if (gs.m.includes(l1)) { const ad = st.am[l1 + '>']; if (ad?.ns) { for (const [k, c] of Object.entries(ad.ns).sort((a, b) => b[1] - a[1])) { const s3 = k.split('→')[1]; if (s3) ap(s3, 55 + c * 8, 50); } } }
+    if (l3 && l2) Object.entries(st.q).filter(([k]) => k.startsWith(l3 + ',' + l2 + ',' + l1 + '>')).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => ap(k.split('>')[1], 75 + c * 5, 70));
+    if (l2) Object.entries(st.t).filter(([k]) => k.startsWith(l2 + ',' + l1 + '>')).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => ap(k.split('>')[1], 60 + c * 5, 55));
+    Object.entries(st.p).filter(([k]) => k.startsWith(l1 + '>')).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => ap(k.split('>')[1], 45 + c * 4, 45));
+    if (gs.v.includes(l1)) Object.entries(st.vm).filter(([k]) => k.startsWith(l1 + '>')).sort((a, b) => b[1] - a[1]).forEach(([k, c]) => ap(k.split('>')[1], 40 + c * 5, 40));
+    const cc2 = st.cs[l1] || 1; if (cc2 >= 2) { const ot = gs.v.includes(l1) ? gs.m : gs.v; for (const s2 of ot) ap(s2, 45 + cc2 * 8, 50); }
+    if (st.vc > st.mc * 1.3) { for (const s2 of gs.m) ap(s2, 35, 35); } else if (st.mc > st.vc * 1.3) { for (const s2 of gs.v) ap(s2, 35, 35); }
+    for (const s2 of gs.a) ap(s2, 12, 15);
 
-async function uploadLearning(gameKey, lpData, dpData) {
-    if (!db || !on) return false;
-    try { await db.ref('learning/' + gameKey + '/patterns').set(lpData); await db.ref('learning/' + gameKey + '/discovered').set(dpData); return true; } catch (e) { return false; }
-}
-async function downloadLearning(gameKey) {
-    if (!db || !on) return null;
-    try { const snap = await db.ref('learning/' + gameKey).once('value'); return snap.val() || { patterns: {}, discovered: {} }; } catch (e) { return null; }
-}
-function mergeLearning(localLp, localDp, cloudData) {
-    if (!cloudData) return { lp: localLp, dp: localDp };
-    const mergedLp = { ...localLp }, mergedDp = { ...localDp };
-    if (cloudData.patterns) { for (const [k, v] of Object.entries(cloudData.patterns)) mergedLp[k] = Math.max(mergedLp[k] || 0, v); }
-    if (cloudData.discovered) { for (const [k, v] of Object.entries(cloudData.discovered)) { if (!mergedDp[k] || v.confidence > mergedDp[k].confidence) mergedDp[k] = v; } }
-    return { lp: mergedLp, dp: mergedDp };
-}
+    const removedScores = rule_removedSymbol(st.ra, st);
+    Object.entries(removedScores).forEach(([sym, score]) => ap(sym, score, Math.min(score, 85)));
+    const stripMathScores = rule_stripMath(s);
+    Object.entries(stripMathScores).forEach(([sym, score]) => ap(sym, score, Math.min(score, 75)));
+    const bridgeScores = rule_vegMeatBridge(l1, st);
+    Object.entries(bridgeScores).forEach(([sym, score]) => ap(sym, score, Math.min(score, 70)));
+    const aiScores = rule_aiInstantLearning(l1, l2, l3, st);
+    Object.entries(aiScores).forEach(([sym, score]) => ap(sym, score, Math.min(score, 90)));
 
-const glp = () => ls(PK + 'p', {}), slp = pl => ss(PK + 'p', pl);
-let cu = null, cg = null, gs = [], las = null, cV = [], cM = [], cA = [], cClock = [], lp = {}, dp = {}, fh = [], cc = 0, wc = 0, al = [], predCount = 5, cloudSynced = false;
-const MS = 10;
+    const sortedScores = Object.entries(allScores).sort((a, b) => b[1] - a[1]);
+    const topScores = sortedScores.slice(0, Math.ceil(gs.pc * 1.5));
+    const totalTopScore = topScores.reduce((sum, [_, sc]) => sum + sc, 0) || 1;
+    topScores.forEach(([sym, score]) => { const powerPercentage = Math.round((score / totalTopScore) * 100); const confidence = Math.min(95, 60 + (score / totalTopScore) * 35); ap(sym, Math.max(25, powerPercentage), confidence); });
 
-function alog(msg) {
-    al.unshift({ t: new Date().toLocaleTimeString('ar-EG'), m: msg });
-    if (al.length > 20) al = al.slice(0, 20);
-    document.getElementById('learnLog').innerHTML = al.map(l => `<div>${l.t} ${l.m}</div>`).join('');
-}
+    Object.entries(allScores).forEach(([sym, score]) => { if (u.has(sym)) return; const t = gs.v.includes(sym) ? 'v' : 'm'; if (t === 'v' && vc >= hv) return; if (t === 'm' && mc >= hm) return; const confidence = Math.min(95, Math.round(40 + (score / 150) * 55)); pr.push({ e: sym, p: Math.round(Math.min(score, 99)), c: confidence }); u.add(sym); if (t === 'v') vc++; else mc++; });
+    pr.sort((a, b) => b.p - a.p);
+    return pr.slice(0, gs.pc); }
 
-async function cpw() {
-    document.getElementById('loginError').textContent = '';
-    const inp = document.getElementById('passInput').value.trim(); if (!inp) return;
-    if (inp === AD || inp === MK) { document.getElementById('passInput').value = ''; showScreen('adminScreen'); await lap(); return; }
-    document.getElementById('loginBtn').textContent = '⏳';
-    let fd = null, ap = {};
-    if (on && db) { const cl = await cgp(); if (cl) { ap = cl; slp(cl); } }
-    if (!Object.keys(ap).length) ap = glp();
-    for (const p of Object.values(ap)) { if ([p.key + '_master', p.key + '_static', gtp(p.key, p.mode), p.key].includes(inp)) { fd = p; break; } }
-    document.getElementById('loginBtn').textContent = '🔓 دخول';
-    if (!fd) { document.getElementById('loginError').textContent = '❌ باسورد غير صحيح'; return; }
-    if (gex(fd).ex) { document.getElementById('loginError').textContent = '⏰ منتهي'; return; }
-    if (fd.lockedDevice && fd.lockedDevice !== CD) { document.getElementById('loginError').textContent = '🚫 جهاز آخر'; return; }
-    if (!fd.lockedDevice) { fd.lockedDevice = CD; fd.createdAt = fd.createdAt || new Date().toISOString(); if (on && db) csp(fd.id, fd); ap[fd.id] = fd; slp(ap); }
-    cu = fd; document.getElementById('selectUser').textContent = 'لاعب: ' + fd.id;
-    document.getElementById('passInput').value = ''; showScreen('gameSelectScreen');
-}
-async function lap() { let pl = {}; if (on && db) { const cl = await cgp(); if (cl) { pl = cl; slp(cl); } else pl = glp(); } else pl = glp(); rpl(pl); }
-async function ap() {
-    const id = document.getElementById('newId').value.trim(), key = document.getElementById('newKey').value.trim(), mode = document.getElementById('newMode').value, hrs = parseInt(document.getElementById('newHours').value) || 0, dys = parseInt(document.getElementById('newDays').value) || 0;
-    if (!id || !key) return alert('املأ');
-    const all = on && db ? (await cgp()) || glp() : glp();
-    if (Object.keys(all).length >= 200) return alert('200 كحد أقصى');
-    if (all[id]) return alert('مكرر');
-    const pd = { id, key, mode, maxHours: hrs, maxDays: dys, lockedDevice: null, createdAt: null };
-    if (on && db) await csp(id, pd);
-    const lc = glp(); lc[id] = pd; slp(lc);
-    ['newId','newKey'].forEach(d => document.getElementById(d).value = '');
-    document.getElementById('newHours').value = '0'; document.getElementById('newDays').value = '0';
-    await lap(); alert('✅ ' + id);
-}
-async function dp_(id) { if (on && db) await cdp(id); const l = glp(); delete l[id]; slp(l); await lap(); }
-async function da_() { if (!confirm('حذف الكل؟')) return; if (on && db) await cda(); slp({}); await lap(); }
-async function rad_() { if (!confirm('فك الكل؟')) return; const all = on && db ? (await cgp()) || glp() : glp(); for (const [id, p] of Object.entries(all)) { p.lockedDevice = null; p.createdAt = null; if (on && db) await csp(id, p); } slp(all); await lap(); alert('✅'); }
-function rpl(players) {
-    const arr = Object.values(players || {}); document.getElementById('passCount').textContent = arr.length;
-    const c = document.getElementById('passList'); if (!c) return;
-    c.innerHTML = arr.length ? arr.map(p => {
-        const v = gtp(p.key, p.mode), ei = gex(p), di = p.lockedDevice ? '<span class="device-badge">📱</span>' : '<span style="color:#888;">-</span>', ex = ei.ex ? '<span class="expired-badge">منتهي</span>' : '<span class="valid-badge">' + ei.rm + '</span>';
-        return `<div class="pass-item"><strong>${p.id}</strong><span>${v}</span><small>[${p.mode}]</small>${di}${ex}<button onclick="dp_('${p.id}')">🗑</button></div>`;
-    }).join('') : '<p style="color:#888;text-align:center;">لا يوجد</p>';
-}
+    async function syncAllToCloud() { if (!isOnline || !db || !cg) return; const gameData = { co: gs.co, wr: gs.wr, pc: gs.pc, strip: gs.strip, allH: gs.allH.slice(-100), learning: alyz(), timestamp: Date.now(), deviceId: devId, aiMemory: aiMemory }; await db.ref('player_data/' + cg + '/' + devId).set(gameData).catch(() => {}); const ap = JSON.parse(localStorage.getItem('kf_pat') || '{}'); if (ap[cg]) { await db.ref('pat/' + cg).set(ap[cg]).catch(() => {}); } }
+    async function loadFromCloud() { if (!isOnline || !db || !cg) return null; try { const snapshot = await db.ref('player_data/' + cg + '/' + devId).once('value'); return snapshot.val(); } catch (e) { return null; } }
 
-async function buildGameCards() {
-    if (on && db) { try { const snap = await db.ref('games').once('value'); const cg = snap.val(); if (cg && Object.keys(cg).length > 0) { G = cg; ss(GK, G); } } catch (e) {} } else { G = loadGames(); }
-    const container = document.getElementById('gameCardsContainer'); if (!container) return;
-    container.innerHTML = Object.entries(G).map(([key, g]) => {
-        const iconHtml = g.img ? `<img class="game-icon" src="${g.img}" alt="${g.n}">` : (g.n.split(' ')[0] || '🎯');
-        return `<div class="game-card" onclick="sg('${key}')"><div style="font-size:24px;">${g.img ? iconHtml : iconHtml}</div><h3>${g.n}</h3><div class="game-emojis">${g.a.slice(0,8).join('')}</div></div>`;
-    }).join('');
-}
+    function clickSymbol(symbol) { if (gs.strip.length > 0) { const preds = getPreds(), pe = preds.map(p => p.e); if (pe.includes(symbol)) { gs.co++; alog('✅ ' + symbol); } else { gs.wr++; alog('❌ ' + symbol); recPat(symbol); } localStorage.setItem('kf_' + cg + '_c', gs.co); localStorage.setItem('kf_' + cg + '_w', gs.wr); } gs.strip.push(symbol); gs.allH.push(symbol); if (gs.strip.length > gs.sl) gs.strip.shift(); if (gs.allH.length > 500) gs.allH = gs.allH.slice(-250); svLrn(); renderWheel(); syncAllToCloud(); }
+    function alog(msg) { ll.unshift({ t: new Date().toLocaleTimeString('ar-EG'), m: msg }); if (ll.length > 20) ll = ll.slice(0, 20); const el = document.getElementById('learnLog'); if (el) el.innerHTML = ll.map(l => `<div>${l.t} ${l.m}</div>`).join(''); }
+    function renderWheel() { const ct = document.getElementById('wheelContainer'); ct.querySelectorAll('.wheel-slot').forEach(e => e.remove()); const gb = ct.querySelector('.gear-icon-btn'); if (gb) gb.remove(); const preds = getPreds(), pm = {}; preds.forEach((p, i) => { pm[p.e] = { p: p.p, r: i, c: p.c || 50 }; }); const w = ct.offsetWidth || 350, h = ct.offsetHeight || 350, rad = Math.min(w, h) * 0.37, cx = w / 2, cy = h / 2, as = 360 / gs.ck.length; gs.ck.forEach((emoji, i) => { const angle = -90 + (i * as), rd = (angle * Math.PI) / 180, x = cx + rad * Math.cos(rd), y = cy + rad * Math.sin(rd); const slot = document.createElement('div'); slot.className = 'wheel-slot ' + (gs.v.includes(emoji) ? 'veg' : 'meat'); const fs = Math.min(w * 0.097, 38); const pr = pm[emoji]; if (pr) { if (pr.r < 2) { slot.classList.add('pred-top'); slot.innerHTML = `<span style="font-size:${fs}px;">${emoji}</span><span class="slot-badge">👹</span><span class="slot-prob">${pr.p}%</span><span class="slot-confidence">${pr.c}%</span>`; } else { slot.classList.add('pred-mid'); slot.innerHTML = `<span style="font-size:${fs}px;">${emoji}</span><span class="slot-badge">😈</span><span class="slot-prob">${pr.p}%</span><span class="slot-confidence">${pr.c}%</span>`; } } else { slot.classList.add('pred-none'); slot.innerHTML = `<span style="font-size:${fs}px;">${emoji}</span>`; } slot.style.left = x + 'px'; slot.style.top = y + 'px'; slot.onclick = function(e) { e.preventDefault(); e.stopPropagation(); clickSymbol(emoji); }; ct.appendChild(slot); }); const center = document.getElementById('wheelCenter'); const game = G[cg]; if (game?.img?.startsWith('http')) center.innerHTML = `<img src="${game.img}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`; else center.textContent = gs.strip.length > 0 ? gs.strip[gs.strip.length - 1] : (game?.img || '🎯'); const gbtn = document.createElement('button'); gbtn.className = 'gear-icon-btn'; gbtn.textContent = '⚙️'; gbtn.onclick = () => document.getElementById('gearPopupOverlay').classList.add('show'); ct.appendChild(gbtn); document.getElementById('gearStrip').innerHTML = Array.from({ length: gs.sl }, (_, i) => { const sym = gs.strip[i] || ''; const isN = i === gs.strip.length - 1 && sym; const isR = i === 0 && gs.allH.length > gs.sl; let cls = 'gear-slot'; if (isN) cls += ' newest'; if (isR && gs.allH[gs.allH.length - gs.sl - 1]) cls += ' removed'; return `<div class="${cls}" title="${isR ? 'الرمز الخارج: ' + gs.allH[gs.allH.length - gs.sl - 1] : ''}">${sym || '·'}</div>`; }).join(''); document.getElementById('correctCount').textContent = gs.co; document.getElementById('wrongCount').textContent = gs.wr; const t = gs.co + gs.wr; document.getElementById('percentDisplay').textContent = t > 0 ? Math.round((gs.co / t) * 100) + '%' : '0%'; }
 
-function switchAdminTab(tab) {
-    const tabs = document.querySelectorAll('.admin-tab');
-    if (tab === 'players') { tabs[0].classList.add('active'); tabs[1].classList.remove('active'); } else { tabs[1].classList.add('active'); tabs[0].classList.remove('active'); }
-    document.getElementById('adminPlayersTab').style.display = tab === 'players' ? 'block' : 'none';
-    document.getElementById('adminGamesTab').style.display = tab === 'games' ? 'block' : 'none';
-    if (tab === 'games') refreshGameList();
-}
-function switchSettingsTab(tab) {
-    const tabs = document.querySelectorAll('#settingsTabs .tab');
-    if (tab === 'list') { tabs[0].classList.add('active'); tabs[1].classList.remove('active'); } else { tabs[1].classList.add('active'); tabs[0].classList.remove('active'); }
-    document.getElementById('settingsList').style.display = tab === 'list' ? 'block' : 'none';
-    document.getElementById('settingsForm').style.display = tab === 'add' ? 'block' : 'none';
-    if (tab === 'list') refreshGameList();
-    if (tab === 'add') { document.getElementById('settingsFormTitle').textContent = '➕ إضافة برنامج جديد'; clearGameForm(); }
-}
-function refreshGameList() {
-    const container = document.getElementById('gameListContainer');
-    container.innerHTML = Object.entries(G).map(([key, g]) => {
-        const iconHtml = g.img ? `<img class="game-list-icon" src="${g.img}" alt="${g.n}">` : (g.n.split(' ')[0] || '🎯');
-        return `<div class="game-list-item"><div>${iconHtml}</div><div class="game-list-info"><div class="game-list-name">${g.n}</div><div style="font-size:8px;color:var(--muted);">${key} | 🟢${g.v.length} 🥩${g.m.length}</div></div><button class="edit" onclick="editGame('${key}')">✏️</button><button onclick="deleteGame('${key}')">🗑</button></div>`;
-    }).join('');
-}
-function clearGameForm() { ['editGameKey','gameKey','gameName','gameImage','gameVeg','gameMeat','gameClock'].forEach(id => document.getElementById(id).value = ''); }
-function editGame(key) {
-    const g = G[key]; if (!g) return;
-    document.getElementById('editGameKey').value = key; document.getElementById('gameKey').value = key;
-    document.getElementById('gameName').value = g.n; document.getElementById('gameImage').value = g.img || '';
-    document.getElementById('gameVeg').value = (g.v || []).join(','); document.getElementById('gameMeat').value = (g.m || []).join(',');
-    document.getElementById('gameClock').value = (g.clock || []).map((s, i) => { const times = ['12:00','1:30','3:00','4:30','6:00','7:30','9:00','10:30']; return `الساعة ${times[i] || (i+1)}: ${s}`; }).join('\n');
-    document.getElementById('settingsFormTitle').textContent = '✏️ تعديل: ' + g.n;
-    document.getElementById('settingsList').style.display = 'none'; document.getElementById('settingsForm').style.display = 'block';
-}
-function cancelEdit() { document.getElementById('settingsList').style.display = 'block'; document.getElementById('settingsForm').style.display = 'none'; clearGameForm(); refreshGameList(); }
-async function saveGame() {
-    const editKey = document.getElementById('editGameKey').value, key = document.getElementById('gameKey').value.trim().toLowerCase(), name = document.getElementById('gameName').value.trim(), img = document.getElementById('gameImage').value.trim();
-    const vegRaw = document.getElementById('gameVeg').value.trim(), meatRaw = document.getElementById('gameMeat').value.trim(), clockRaw = document.getElementById('gameClock').value.trim();
-    if (!key || !name) return alert('المفتاح والاسم مطلوبين');
-    if (!/^[a-z0-9_]+$/.test(key)) return alert('المفتاح: حروف إنجليزية وأرقام فقط');
-    const veg = vegRaw.split(/[,،\s]+/).filter(Boolean), meat = meatRaw.split(/[,،\s]+/).filter(Boolean);
-    if (veg.length < 2 || meat.length < 2) return alert('أدخل رمزين على الأقل لكل من الخضار واللحوم');
-    let clock = []; const clockLines = clockRaw.split('\n').filter(Boolean);
-    if (clockLines.length === 8) { clock = clockLines.map(line => { const parts = line.split(/[:：]\s*/); return parts[parts.length - 1].trim(); }); } else { clock = [...veg, ...meat].slice(0, 8); }
-    const a = [...veg, ...meat], gameData = { n: name, v: veg, m: meat, a, clock, img };
-    if (editKey && editKey !== key) delete G[editKey];
-    G[key] = gameData; saveGames(G); await buildGameCards(); cancelEdit();
-    alert('✅ تم حفظ ' + name);
-}
-async function deleteGame(key) { if (!confirm('حذف ' + (G[key]?.n || key) + '؟')) return; delete G[key]; saveGames(G); await buildGameCards(); refreshGameList(); alert('🗑 تم الحذف'); }
+    function loadCameraModels() { cameraModels = ls('kf_camera_models', {}); }
+    async function openCameraFull() { if (!cg) return alert('اختر لعبة أولاً'); document.getElementById('cameraFullOverlay').classList.add('show'); document.getElementById('camTrainingStatus').textContent = '📸 اختر وضع الكاميرا'; const game = G[cg]; const allSymbols = [...game.v, ...game.m]; let html = `<button class="btn sm purple" onclick="startTrainMode()">🎓 تدريب ${allSymbols.map(s=>s).join(' ')}</button>`; if (cameraModels[cg] && Object.keys(cameraModels[cg]).length >= allSymbols.length) { html += `<button class="btn sm cyan" onclick="startLiveDetect()">🎮 تشغيل Live</button>`; } document.getElementById('camFullControls').innerHTML = html; try { if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); } cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); document.getElementById('cameraFullVideo').srcObject = cameraStream; } catch (e) { alert('❌ الكاميرا مش متاحة'); closeCameraFull(); } }
+    function closeCameraFull() { if (cameraInterval) clearInterval(cameraInterval); if (cameraStream) { cameraStream.getTracks().forEach(t => t.stop()); cameraStream = null; } document.getElementById('cameraFullOverlay').classList.remove('show'); isTraining = false; }
+    function startTrainMode() { if (!cameraStream) return; isTraining = true; const game = G[cg]; const allSymbols = [...game.v, ...game.m]; document.getElementById('camTrainingStatus').textContent = `📸 وري الكاميرا: ${allSymbols[0]}`; let html = ''; allSymbols.forEach(s => { html += `<button class="btn sm" onclick="captureTrainSymbol('${s}')" style="background:var(--surface);border:2px solid var(--gold);">${s} التقط</button>`; }); html += `<button class="btn sm danger" onclick="finishTraining()">✅ إنهاء التدريب</button>`; document.getElementById('camFullControls').innerHTML = html; }
+    async function captureTrainSymbol(symbol) { if (!isTraining || !cameraStream) return; const video = document.getElementById('cameraFullVideo'); const canvas = document.createElement('canvas'); canvas.width = 224; canvas.height = 224; const ctx = canvas.getContext('2d'); const images = []; for (let i = 0; i < 15; i++) { await new Promise(resolve => setTimeout(resolve, 80)); ctx.drawImage(video, 0, 0, 224, 224); images.push(canvas.toDataURL('image/jpeg', 0.6)); } if (!cameraModels[cg]) cameraModels[cg] = {}; cameraModels[cg][symbol] = images; ss('kf_camera_models', cameraModels); document.getElementById('camTrainingStatus').textContent = `✅ تم تدريب ${symbol}!`; setTimeout(() => { document.getElementById('camTrainingStatus').textContent = '📸 تدرب على الرمز التالي'; }, 1500); }
+    function finishTraining() { isTraining = false; document.getElementById('camTrainingStatus').textContent = '✅ التدريب خلص! تقدر تشغل Live'; openCameraFull(); }
+    function startLiveDetect() { if (!cameraStream || !cameraModels[cg]) return; isTraining = false; document.getElementById('camTrainingStatus').textContent = '🎮 Live شغال...'; document.getElementById('camFullControls').innerHTML = '<button class="btn sm danger" onclick="closeCameraFull()">⏹ إيقاف</button>'; if (cameraInterval) clearInterval(cameraInterval); cameraInterval = setInterval(() => { detectFromCamera(); }, 800); }
+    function detectFromCamera() { if (!cameraStream || isTraining) return; const video = document.getElementById('cameraFullVideo'); const canvas = document.createElement('canvas'); canvas.width = 224; canvas.height = 224; const ctx = canvas.getContext('2d'); ctx.drawImage(video, 0, 0, 224, 224); const frameData = canvas.toDataURL('image/jpeg', 0.4); const frameSize = frameData.length; let bestSymbol = null; let bestScore = 0; for (const [symbol, images] of Object.entries(cameraModels[cg] || {})) { let totalDiff = 0; for (const img of images) { totalDiff += Math.abs(frameSize - img.length); } const avgDiff = totalDiff / images.length; const score = Math.max(0, 100 - (avgDiff / 100)); if (score > bestScore) { bestScore = score; bestSymbol = symbol; } } if (bestSymbol && bestScore > 60) { document.getElementById('camTrainingStatus').textContent = `🎯 اكتشف: ${bestSymbol} (${Math.round(bestScore)}%)`; clickSymbol(bestSymbol); } else { document.getElementById('camTrainingStatus').textContent = `🔍 جاري البحث... (${bestSymbol||'?'} ${Math.round(bestScore)}%)`; } }
 
-async function sg(gk) {
-    if (on && db) { try { const snap = await db.ref('games').once('value'); const cg = snap.val(); if (cg && Object.keys(cg).length > 0) { G = cg; ss(GK, G); } } catch (e) {} } else { G = loadGames(); }
-    cg = gk; const g = G[gk]; if (!g) { alert('البرنامج غير موجود'); return; }
-    document.getElementById('currentUser').textContent = 'لاعب: ' + (cu?.id || '---');
-    cV = g.v; cM = g.m; cA = g.a; cClock = g.clock || [...g.a.slice(0, 8)]; cloudSynced = false;
-    lp = ls(PK + gk + '_p', {}); dp = ls(PK + gk + '_d', {});
-    if (on && db) { const cloudData = await downloadLearning(gk); if (cloudData && (Object.keys(cloudData.patterns||{}).length > 0 || Object.keys(cloudData.discovered||{}).length > 0)) { const merged = mergeLearning(lp, dp, cloudData); lp = merged.lp; dp = merged.dp; ss(PK + gk + '_p', lp); ss(PK + gk + '_d', dp); cloudSynced = true; alog('☁️ تم تحميل التعلم المشترك'); } }
-    fh = ls(PK + gk + '_h', []); cc = parseInt(localStorage.getItem(PK + gk + '_c') || '0'); wc = parseInt(localStorage.getItem(PK + gk + '_w') || '0');
-    predCount = parseInt(localStorage.getItem(PK + gk + '_pc') || '5'); document.getElementById('predCountDisplay').textContent = predCount;
-    gs = []; las = null; al = []; const s = cV[Math.floor(Math.random() * cV.length)]; gs.push(s); las = s;
-    showScreen('gameScreen'); ra(); alog('🟢 ' + g.n);
-}
-function changePredCount(delta) { predCount = Math.max(4, Math.min(6, predCount + delta)); document.getElementById('predCountDisplay').textContent = predCount; localStorage.setItem(PK + cg + '_pc', predCount); ra(); }
-function gfr(sym) { return (BR[sym] || []).filter(s => cA.includes(s)); }
-function gfrp(sym, cnt) { return RR[sym]?.[cnt]?.filter(s => cA.includes(s)) || []; }
-function uc_() { document.getElementById('correctCount').textContent = cc; document.getElementById('wrongCount').textContent = wc; document.getElementById('percentDisplay').textContent = (cc + wc > 0 ? Math.round((cc / (cc + wc)) * 100) : 0) + '%'; }
+    async function startGame(gk) { cg = gk; const game = G[gk]; if (!game) return alert('اللعبة غير موجودة'); const cloudData = await loadFromCloud(); const sl = JSON.parse(localStorage.getItem('kf_lrn_' + gk) || '{}'); const localGS = { strip: [], allH: [], v: game.v, m: game.m, a: game.a, ck: game.clock || [...game.a.slice(0, 8)], co: parseInt(localStorage.getItem('kf_' + gk + '_c') || '0'), wr: parseInt(localStorage.getItem('kf_' + gk + '_w') || '0'), pc: parseInt(localStorage.getItem('kf_' + gk + '_pc') || '5'), sl: game.sl || 21, lp: sl.p || {}, lt: sl.t || {}, lq: sl.q || {}, vtm: sl.vm || {}, mtv: sl.mv || {}, am: sl.am || {}, tf: sl.tf || {}, sc: sl.sc || {}, vc: sl.vc || 0, mc: sl.mc || 0, timestamp: 0 }; if (cloudData && cloudData.timestamp > (localGS.timestamp || 0)) { gs = { ...localGS, ...cloudData, v: game.v, m: game.m, a: game.a, ck: game.clock || [...game.a.slice(0, 8)], sl: game.sl || 21, lp: cloudData.learning?.p || localGS.lp, lt: cloudData.learning?.t || localGS.lt, lq: cloudData.learning?.q || localGS.lq, vtm: cloudData.learning?.vm || localGS.vtm, mtv: cloudData.learning?.mv || localGS.mtv, am: cloudData.learning?.am || localGS.am, tf: cloudData.learning?.tf || localGS.tf, sc: cloudData.learning?.sc || localGS.sc, vc: cloudData.learning?.vc || localGS.vc, mc: cloudData.learning?.mc || localGS.mc }; aiMemory = cloudData.aiMemory || { recentPatterns: [], vegMeatTransitions: {}, stripMathScores: {}, confidenceHistory: [] }; alog('☁️ تم تحميل البيانات السحابية'); } else { gs = localGS; } ll = []; if (gs.strip.length === 0) { const fs = gs.v[Math.floor(Math.random() * gs.v.length)]; gs.strip.push(fs); gs.allH.push(fs); } showScreen('gameScreen'); renderWheel(); alog('🟢 ' + game.n + ' | شريط:' + gs.sl); }
+    function resetGame() { gs.strip = []; gs.allH = []; gs.co = 0; gs.wr = 0; aiMemory = { recentPatterns: [], vegMeatTransitions: {}, stripMathScores: {}, confidenceHistory: [] }; localStorage.setItem('kf_' + cg + '_c', '0'); localStorage.setItem('kf_' + cg + '_w', '0'); const fs = gs.v[Math.floor(Math.random() * gs.v.length)]; gs.strip.push(fs); gs.allH.push(fs); alog('🔄'); renderWheel(); syncAllToCloud(); }
+    function exportData() { const d = { game: cg, strip: [...gs.strip], co: gs.co, wr: gs.wr, stats: alyz(), preds: getPreds(), aiMemory: aiMemory }; const b = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'khal_' + cg + '.json'; a.click(); }
+    function setPredCount(c) { gs.pc = c; localStorage.setItem('kf_' + cg + '_pc', c); document.getElementById('gearPopupOverlay').classList.remove('show'); document.querySelectorAll('.gear-popup-option').forEach(o => o.classList.remove('active')); document.querySelector(`.gear-popup-option[data-count="${c}"]`)?.classList.add('active'); renderWheel(); syncAllToCloud(); }
+    function closeGearPopup(e) { if (e.target === document.getElementById('gearPopupOverlay')) document.getElementById('gearPopupOverlay').classList.remove('show'); }
 
-async function lrn(f, t) {
-    const k = f + '>' + t; lp[k] = (lp[k] || 0) + 1; ss(PK + cg + '_p', lp);
-    if (!gfr(f).includes(t) && lp[k] >= 2 && !dp[k]) { dp[k] = { count: lp[k], confidence: Math.min(lp[k] * 15, 90) }; ss(PK + cg + '_d', dp); document.getElementById('learnAlert').textContent = '🧠 اكتشاف: ' + f + ' → ' + t; document.getElementById('learnAlert').classList.add('show'); setTimeout(() => document.getElementById('learnAlert').classList.remove('show'), 3000); alog('🆕 ' + f + '→' + t + '(' + dp[k].confidence + '%)'); }
-    if (dp[k]) { dp[k].count = lp[k]; dp[k].confidence = Math.min(lp[k] * 15, 95); ss(PK + cg + '_d', dp); }
-    if (on && db && lp[k] % 5 === 0) { const uploaded = await uploadLearning(cg, lp, dp); if (uploaded) { document.getElementById('cloudAlert').style.display = 'block'; setTimeout(() => document.getElementById('cloudAlert').style.display = 'none', 2000); alog('☁️ رفع للسحابة'); } }
-}
-function gco(strip, sym) { if (!sym || !strip.length) return 0; let c = 0; for (let i = strip.length - 1; i >= 0; i--) { if (strip[i] === sym) c++; else break; } return c; }
-function ans(strip) {
-    if (strip.length < 1) return { pred: null, conf: 0, forced: [], src: [] };
-    const last = strip[strip.length - 1], cons = gco(strip, last), res = { last, cons, pred: null, conf: 0, forced: [], src: [] };
-    if (cons >= 2) { const rp = gfrp(last, Math.min(cons, 4)); if (rp.length > 0) { res.forced = [...rp]; res.pred = rp[0]; res.conf = 70 + cons * 5; res.src.push('تكرار'); } }
-    const lr = []; for (const [k, c] of Object.entries(lp)) { if (k.startsWith(last + '>') && c >= 2) lr.push({ sym: k.split('>')[1], count: c }); }
-    lr.sort((a, b) => b.count - a.count);
-    if (!res.pred && lr[0]?.count >= 3) { res.pred = lr[0].sym; res.conf = 40 + lr[0].count * 3; res.src.push('متعلم'); res.forced = [...new Set([...res.forced, ...lr.slice(0, 3).map(l => l.sym)])]; }
-    if (!res.pred) { const disc = []; for (const [k, d] of Object.entries(dp)) { if (k.startsWith(last + '>') && d.confidence >= 40) disc.push({ sym: k.split('>')[1], conf: d.confidence }); } disc.sort((a, b) => b.conf - a.conf); if (disc[0]?.conf >= 50) { res.pred = disc[0].sym; res.conf = disc[0].conf; res.src.push('مكتشف'); if (!res.forced.includes(disc[0].sym)) res.forced.push(disc[0].sym); } }
-    if (!res.pred && TR[last]) { const t = TR[last]; if (cA.includes(t.d)) { if (!res.forced.includes(t.d)) res.forced.push(t.d); res.pred = t.d; res.conf = 45; res.src.push('محفز'); } }
-    if (!res.pred) { const bn = gfr(last); if (bn.length > 0) { res.pred = bn[0]; res.conf = 30; res.src.push('طبيعي'); if (!res.forced.length) res.forced = bn; } }
-    return res;
-}
-function addSymbol(sym) {
-    if (cu && gex(cu).ex) { alert('⏰ منتهي'); lo(); return; }
-    if (gs.length > 0) { const a = ans(gs), preds = gpr(), ps = preds.map(p => p.emoji); ps.includes(sym) ? cc++ : wc++; localStorage.setItem(PK + cg + '_c', cc); localStorage.setItem(PK + cg + '_w', wc); uc_(); lrn(gs[gs.length - 1], sym); }
-    fh.push(sym); if (fh.length > 500) fh = fh.slice(-250); ss(PK + cg + '_h', fh);
-    gs.push(sym); if (gs.length > MS) gs.shift(); las = sym;
-    if (fh.length % 50 === 0) alog('📈 50 | ✅' + cc + ' ❌' + wc);
-    alog('➕ ' + sym); ra();
-}
-function rg() { gs = []; las = null; cc = 0; wc = 0; localStorage.setItem(PK + cg + '_c', '0'); localStorage.setItem(PK + cg + '_w', '0'); uc_(); gs.push(cV[Math.floor(Math.random() * cV.length)]); las = gs[0]; alog('🔄'); ra(); }
-function lo() { cu = null; cg = null; showScreen('loginScreen'); }
-function gtl() { showScreen('loginScreen'); }
-async function btg() { await showScreen('gameSelectScreen'); }
+    function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); const sc = document.getElementById(id); if (sc) { sc.classList.add('active'); if (id === 'gameSelectScreen') buildGC(); if (id === 'adminScreen') { rpl(); ral(); loadPGL(); refreshGameList(); } } refAds(); if (id === 'loginScreen') showFullscreenAd(); }
+    function lo() { cu = null; cg = null; closeCameraFull(); showScreen('loginScreen'); }
+    function goToLogin() { showScreen('loginScreen'); }
+    function backToGames() { closeCameraFull(); showScreen('gameSelectScreen'); }
+    function switchAdminTab(tab) { const tabs = ['players', 'games', 'ads', 'patterns']; document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.admin-tab')[tabs.indexOf(tab)].classList.add('active'); document.getElementById('adminPlayersTab').style.display = tab === 'players' ? 'block' : 'none'; document.getElementById('adminGamesTab').style.display = tab === 'games' ? 'block' : 'none'; document.getElementById('adminAdsTab').style.display = tab === 'ads' ? 'block' : 'none'; document.getElementById('adminPatternsTab').style.display = tab === 'patterns' ? 'block' : 'none'; if (tab === 'players') rpl(); if (tab === 'games') refreshGameList(); if (tab === 'ads') ral(); if (tab === 'patterns') loadPatterns(); }
 
-function gpr() {
-    const halfVeg = Math.ceil(predCount / 2), halfMeat = predCount - halfVeg;
-    if (gs.length === 0) {
-        const def = [];
-        for (let i = 0; i < halfVeg; i++) def.push({ emoji: cV[i] || cA[0] || '🥕', prob: 35, type: 'veg', forced: false, learned: false, last: false });
-        for (let i = 0; i < halfMeat; i++) def.push({ emoji: cM[i] || cA[cV.length] || '🍤', prob: 25, type: 'meat', forced: false, learned: false, last: false });
-        return def;
-    }
-    const a = ans(gs), preds = [], used = new Set(); let vc = 0, mc = 0;
-    const maxVeg = halfVeg, maxMeat = halfMeat;
-    const add = (sym, prob, forced, learned) => {
-        if (used.has(sym) || !cA.includes(sym)) return;
-        const t = cV.includes(sym) ? 'veg' : 'meat';
-        if (t === 'veg' && vc >= maxVeg) return;
-        if (t === 'meat' && mc >= maxMeat) return;
-        preds.push({ emoji: sym, prob: Math.round(Math.min(prob, 95)), type: t, forced, learned, last: sym === las });
-        used.add(sym); if (t === 'veg') vc++; else mc++;
-    };
-    for (const s of a.forced) add(s, a.conf + 20, true, a.src.includes('متعلم'));
-    if (!used.has(las)) add(las, 35, false, false);
-    const bn = gfr(a.last); for (const s of bn) { if (!used.has(s)) add(s, 25, false, false); }
-    for (const s of cA) { if (!used.has(s)) add(s, 15, false, false); }
-    preds.sort((a2, b2) => { if (a2.last !== b2.last) return a2.last ? -1 : 1; if (a2.forced !== b2.forced) return a2.forced ? -1 : 1; return b2.prob - a2.prob; });
-    return preds.slice(0, predCount);
-}
+    function switchGamesTab(tab) { document.querySelectorAll('#gamesTabs .tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('#gamesTabs .tab')[tab === 'list' ? 0 : 1].classList.add('active'); document.getElementById('gamesListSection').style.display = tab === 'list' ? 'block' : 'none'; document.getElementById('gamesFormSection').style.display = tab === 'add' ? 'block' : 'none'; if (tab === 'list') refreshGameList(); if (tab === 'add') { document.getElementById('gamesFormTitle').textContent = '➕ إضافة برنامج جديد'; clearGameForm(); } }
+    function clearGameForm() { ['editGameKey','gameKey','gameName','gameImage','gameVeg','gameMeat','gameClock','gameStripLen'].forEach(id => document.getElementById(id).value = ''); document.getElementById('gameStripLen').value = '21'; }
+    function refreshGameList() { const c = document.getElementById('gameListContainer'); if (!c) return; c.innerHTML = Object.entries(G).map(([k, g]) => `<div class="game-list-item"><div><strong style="color:var(--gold);">${g.n}</strong><br><small>${k} | 🟢${g.v.length} 🥩${g.m.length} | شريط:${g.sl||21}</small></div><div><button class="edit" onclick="editGame('${k}')">✏️</button><button onclick="deleteGame('${k}')">🗑</button></div></div>`).join(''); }
+    function editGame(key) { const g = G[key]; if (!g) return; document.getElementById('editGameKey').value = key; document.getElementById('gameKey').value = key; document.getElementById('gameName').value = g.n; document.getElementById('gameImage').value = g.img || ''; document.getElementById('gameVeg').value = g.v.join(','); document.getElementById('gameMeat').value = g.m.join(','); document.getElementById('gameClock').value = (g.clock || []).map((s, i) => `الساعة ${['12','1:30','3','4:30','6','7:30','9','10:30'][i]||(i+1)}: ${s}`).join('\n'); document.getElementById('gameStripLen').value = g.sl || 21; document.getElementById('gamesFormTitle').textContent = '✏️ تعديل: ' + g.n; document.getElementById('gamesListSection').style.display = 'none'; document.getElementById('gamesFormSection').style.display = 'block'; }
+    async function saveGame() { const ek = document.getElementById('editGameKey').value, key = document.getElementById('gameKey').value.trim().toLowerCase(); const name = document.getElementById('gameName').value.trim(), img = document.getElementById('gameImage').value.trim(); const veg = document.getElementById('gameVeg').value.split(/[,،\s]+/).filter(Boolean); const meat = document.getElementById('gameMeat').value.split(/[,،\s]+/).filter(Boolean); const sl = parseInt(document.getElementById('gameStripLen').value) || 21; if (!key || !name) return alert('المفتاح والاسم مطلوبين'); if (veg.length < 2 || meat.length < 2) return alert('رموز الخضار واللحوم (2 على الأقل)'); let clock = []; const cl = document.getElementById('gameClock').value.trim().split('\n').filter(Boolean); if (cl.length === 8) clock = cl.map(l => l.split(/[:：]\s*/).pop().trim()); else clock = [...veg, ...meat].slice(0, 8); if (ek && ek !== key) delete G[ek]; G[key] = { n: name, v: veg, m: meat, a: [...veg, ...meat], clock, img, sl }; ss('kf_games', G); if (isOnline && db) db.ref('games').set(G).catch(() => {}); await buildGC(); switchGamesTab('list'); alert('✅ تم حفظ ' + name); }
+    async function deleteGame(key) { if (!confirm('حذف ' + (G[key]?.n || key) + '؟')) return; delete G[key]; ss('kf_games', G); if (isOnline && db) db.ref('games').set(G).catch(() => {}); await buildGC(); refreshGameList(); }
+    function cancelGameEdit() { switchGamesTab('list'); }
 
-function buildWheel(preds) {
-    const container = document.getElementById('wheelContainer'); container.querySelectorAll('.wheel-slot').forEach(el => el.remove());
-    const radius = 115, centerX = 160, centerY = 160;
-    const topPredEmojis = preds.slice(0, predCount).map(p => p.emoji);
-    const topPredMap = {}; preds.slice(0, predCount).forEach((p, i) => { topPredMap[p.emoji] = { prob: p.prob, rank: i }; });
-    const allItems = cClock.map((emoji, i) => { const isPred = topPredEmojis.includes(emoji); const predInfo = topPredMap[emoji]; return { emoji, type: cV.includes(emoji) ? 'veg' : 'meat', isPred, rank: predInfo ? predInfo.rank : -1, prob: predInfo ? predInfo.prob : 0 }; });
-    const angleStep = 360 / allItems.length;
-    allItems.forEach((item, i) => {
-        const angleDeg = -90 + (i * angleStep); const angleRad = (angleDeg * Math.PI) / 180;
-        const x = centerX + radius * Math.cos(angleRad); const y = centerY + radius * Math.sin(angleRad);
-        const slot = document.createElement('div'); slot.className = 'wheel-slot ' + item.type;
-        if (item.isPred) {
-            if (item.rank < 2) { slot.classList.add('pred-top'); slot.innerHTML = `<span style="font-size:46px;">${item.emoji}</span><span class="slot-badge">👹</span><span class="slot-prob">${item.prob}%</span>`; }
-            else { slot.classList.add('pred-mid'); slot.innerHTML = `<span style="font-size:46px;">${item.emoji}</span><span class="slot-badge">😈</span><span class="slot-prob">${item.prob}%</span>`; }
-        } else { slot.classList.add('pred-none'); slot.innerHTML = `<span style="font-size:46px;">${item.emoji}</span>`; }
-        slot.style.left = x + 'px'; slot.style.top = y + 'px';
-        slot.title = item.isPred ? (item.rank < 2 ? '👹 ' : '😈 ') + item.prob + '%' : item.emoji;
-        slot.onclick = () => addSymbol(item.emoji); container.appendChild(slot);
-    });
-    const centerEl = document.getElementById('wheelCenter'); const g = G[cg];
-    if (g && g.img && g.img.startsWith('http')) { centerEl.innerHTML = `<img src="${g.img}" alt="${g.n}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`; }
-    else if (g && g.img) { centerEl.textContent = g.img; }
-    else { centerEl.textContent = las || '🎯'; }
-}
+    async function buildGC() { const c = document.getElementById('gameCardsContainer'); if (!c) return; c.innerHTML = Object.entries(G).map(([k, g]) => { const icon = g.img && g.img.startsWith('http') ? `<img class="game-icon" src="${g.img}" style="width:55px;height:55px;border-radius:50%;object-fit:cover;">` : `<span class="game-icon">${g.img || g.n.split(' ')[0] || '🎯'}</span>`; return `<div class="game-card" onclick="startGame('${k}')">${icon}<h3>${g.n}</h3><small style="color:var(--muted);">شريط: ${g.sl || 21}</small></div>`; }).join(''); }
 
-function ra() { const preds = gpr(); buildWheel(preds); document.getElementById('gearStrip').innerHTML = Array.from({ length: MS }, (_, i) => { const s = gs[i] || ''; return `<div class="gear-slot${i === gs.length - 1 && s ? ' newest' : ''}">${s}</div>`; }).join(''); uc_(); }
-function ex() { const data = { game: cg, user: cu?.id, strip: [...gs], analysis: ans(gs), correct: cc, wrong: wc, percent: (cc + wc) > 0 ? Math.round((cc / (cc + wc)) * 100) : 0, learned: lp, discovered: dp, history: fh.slice(-50), predCount, cloudSynced }; const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'khal_' + cg + '.json'; a.click(); alog('📦'); }
+    async function addPlayer() { const id = document.getElementById('newId').value.trim(), key = document.getElementById('newKey').value.trim(); const mode = document.getElementById('newMode').value, hrs = parseInt(document.getElementById('newHours').value) || 0, dys = parseInt(document.getElementById('newDays').value) || 0; if (!id || !key) return alert('املأ'); let pl = ls('kf_pl', {}); if (Object.keys(pl).length >= 200) return alert('200 حد أقصى'); if (pl[id]) return alert('موجود'); pl[id] = { id, key, mode, maxHours: hrs, maxDays: dys, ld: null, ca: null }; ss('kf_pl', pl); if (isOnline && db) db.ref('players').set(pl).catch(() => {}); ['newId', 'newKey'].forEach(d => document.getElementById(d).value = ''); document.getElementById('newHours').value = '0'; document.getElementById('newDays').value = '0'; rpl(); alert('✅ ' + id); }
+    async function dp(id) { if (!confirm('⚠️ حذف: ' + id + '؟')) return; let pl = ls('kf_pl', {}); delete pl[id]; ss('kf_pl', pl); if (isOnline && db) db.ref('players').set(pl).catch(() => {}); rpl(); }
+    async function dap() { if (!confirm('⚠️ حذف الكل؟')) return; ss('kf_pl', {}); if (isOnline && db) db.ref('players').set({}).catch(() => {}); rpl(); }
+    async function uap() { if (!confirm('🔓 فك الكل؟')) return; let pl = ls('kf_pl', {}); for (const p of Object.values(pl)) { p.ld = null; p.ca = null; } ss('kf_pl', pl); if (isOnline && db) db.ref('players').set(pl).catch(() => {}); rpl(); }
+    async function up(id) { let pl = ls('kf_pl', {}); if (pl[id]) { pl[id].ld = null; pl[id].ca = null; ss('kf_pl', pl); if (isOnline && db) db.ref('players').set(pl).catch(() => {}); rpl(); } }
+    function rpl() { const pl = ls('kf_pl', {}), arr = Object.values(pl); document.getElementById('passCount').textContent = arr.length; const c = document.getElementById('passList'); if (!c) return; if (!arr.length) { c.innerHTML = '<p style="color:#888;text-align:center;">📭 لا يوجد</p>'; return; } c.innerHTML = arr.map(p => { const token = gtk(p.key, p.mode), exp = p.ca ? cex(p).rm : 'غير مفعل'; const locked = p.ld ? '🔒' : '🔓'; return `<div class="pass-item"><strong>${p.id}</strong><span style="color:var(--gold);">${token}</span><small>[${p.mode}]</small><span>${locked}</span><small>${exp}</small><button class="unlock" onclick="up('${p.id}')">🔓</button><button onclick="dp('${p.id}')">🗑</button></div>`; }).join(''); }
 
-async function showScreen(id) {
-    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-    const sc = document.getElementById(id);
-    if (sc) { sc.classList.add('active'); if (id === 'adminScreen') { lap(); refreshGameList(); } if (id === 'gameSelectScreen') await buildGameCards(); }
-}
+    function refAds() { ADS = ls('kf_ads', {}); ['login', 'games', 'predict'].forEach(pl => { const bg = Object.values(ADS).filter(a => a.place === pl && a.type === 'background'); const bEl = document.getElementById((pl === 'login' ? 'loginScreenBg' : pl === 'games' ? 'gamesScreenBg' : 'predictScreenBg')); if (bEl) { if (bg.length > 0) { bEl.style.display = 'block'; bEl.style.backgroundImage = `url(${bg[bg.length-1].content})`; } else { bEl.style.display = 'none'; } } const ct = document.getElementById(pl === 'login' ? 'loginAd' : pl === 'games' ? 'gamesAd' : 'predictAd'); if (!ct) return; ct.innerHTML = ''; const vid = Object.values(ADS).filter(a => a.place === pl && a.type === 'video')[0]; if (vid) { ct.style.display = 'flex'; ct.className = 'ad-banner video-ad'; const v = document.createElement('video'); v.src = vid.content; v.autoplay = true; v.loop = true; v.muted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.style.cssText = 'width:100%;height:100%;object-fit:fill;border-radius:8px;'; v.play().catch(() => {}); ct.appendChild(v); } else { const imgs = Object.values(ADS).filter(a => a.place === pl && a.type === 'image'); if (imgs.length > 0) { ct.style.display = 'flex'; ct.className = 'ad-banner image-ad'; imgs.forEach((a, i) => { const img = document.createElement('img'); img.src = a.content; img.style.cssText = 'height:200px;width:400px;object-fit:cover;border-radius:8px;position:absolute;opacity:' + (i === 0 ? '1' : '0') + ';transition:opacity 0.8s;'; ct.appendChild(img); }); } else if (pl === 'predict') { const txts = Object.values(ADS).filter(a => a.place === 'predict' && a.type === 'text'); if (txts.length > 0) { ct.style.display = 'flex'; ct.className = 'ad-banner text-ad'; ct.innerHTML = `<div class="ad-slide-text">${txts.map(a => a.content).join(' ★★★ ')}</div>`; } else { ct.style.display = 'none'; } } else { ct.style.display = 'none'; } } }); if (document.getElementById('loginScreen').classList.contains('active')) showFullscreenAd(); }
+    async function addAd() { const type = document.getElementById('adType').value, place = document.getElementById('adPlace').value, content = document.getElementById('adContent').value.trim(); if (!content) return alert('أدخل المحتوى'); ADS['ad_' + Date.now()] = { id: 'ad_' + Date.now(), type, place, content }; ss('kf_ads', ADS); if (isOnline && db) db.ref('ads').set(ADS).catch(() => {}); document.getElementById('adContent').value = ''; ral(); refAds(); alert('✅'); }
+    async function dad(id) { if (!confirm('حذف؟')) return; delete ADS[id]; ss('kf_ads', ADS); if (isOnline && db) db.ref('ads').set(ADS).catch(() => {}); ral(); refAds(); }
+    async function daa() { if (!confirm('حذف الكل؟')) return; ADS = {}; ss('kf_ads', ADS); if (isOnline && db) db.ref('ads').set({}).catch(() => {}); ral(); refAds(); }
+    function ral() { const c = document.getElementById('adListContainer'), cd = document.getElementById('adCountDisplay'); if (!c) return; ADS = ls('kf_ads', {}); const arr = Object.values(ADS); if (cd) cd.textContent = arr.length; if (!arr.length) { c.innerHTML = '<p style="color:#888;text-align:center;">📭 لا توجد</p>'; return; } const tn = { image: '🖼️ صورة', text: '📝 نص', video: '🎬 فيديو', background: '🎨 خلفية', fullscreen: '📱 ملء الشاشة' }, pn = { login: '🔐 الدخول', games: '🎮 البرامج', predict: '🎯 التوقعات' }; c.innerHTML = arr.map(a => `<div class="ad-list-item"><div><b style="color:var(--gold)">${tn[a.type]}</b><br><small>${pn[a.place]}</small><br>${a.content.substring(0,30)}</div><button onclick="dad('${a.id}')" class="btn-delete-ad">🗑️</button></div>`).join(''); }
 
-async function init() {
-    ifb(); G = loadGames();
-    if (on && db) { try { const snap = await db.ref('games').once('value'); const cg = snap.val(); if (cg && Object.keys(cg).length > 0) { G = cg; ss(GK, G); } } catch (e) {} }
-    await buildGameCards();
-    let pl = {}; if (on && db) { const cl = await cgp(); if (cl) pl = cl; } if (!Object.keys(pl).length) pl = glp();
-    if (!Object.keys(pl).length) { pl['player01'] = { id: 'player01', key: 'Khali2024', mode: 'fixed', maxHours: 0, maxDays: 0, lockedDevice: null, createdAt: null }; slp(pl); if (on && db) csp('player01', pl['player01']); }
-    document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') cpw(); });
-}
-document.addEventListener('DOMContentLoaded', init);
-</script>
+    function loadPGL() { const s = document.getElementById('patternGameSelect'); if (s) s.innerHTML = '<option value="">اختر</option>' + Object.entries(G).map(([k, g]) => `<option value="${k}">${g.n}</option>`).join(''); }
+    function loadPatterns() { const gk = document.getElementById('patternGameSelect').value, tp = document.getElementById('patternTypeSelect').value, c = document.getElementById('patternListContainer'); if (!c) return; if (!gk) { c.innerHTML = '<p style="color:#888">اختر</p>'; return; } const ap = JSON.parse(localStorage.getItem('kf_pat') || '{}')[gk] || { n: {}, v: {} }; let p = {}, t = ''; if (tp === 'normal') { p = ap.n || {}; t = '📋 عادي'; } else if (tp === 'vegOnly') { p = ap.v || {}; t = '🥬 خضار فقط'; } else { p = { ...(ap.n || {}), ...(ap.v || {}) }; t = '📊 الكل'; } const entries = Object.entries(p); if (!entries.length) { c.innerHTML = '<p style="color:#888">لا توجد</p>'; return; } c.innerHTML = `<h4 style="color:var(--gold)">${t} (${entries.length})</h4><table style="width:100%;font-size:9px;border-collapse:collapse"><tr style="color:var(--gold)"><th>#</th><th>تسلسل</th><th>نتيجة</th><th>تكرار</th><th>خضار/لحوم</th></tr>${entries.map(([k, pd], i) => { let b = null, bc = 0; for (const [s, ct] of Object.entries(pd.r || {})) { if (ct > bc) { bc = ct; b = s; } } const vc2 = pd.vc || pd.s.filter(s => gs.v.includes(s)).length; const mc2 = pd.mc || pd.s.filter(s => gs.m.includes(s)).length; const ei = pd.hm !== undefined ? (pd.hm ? '🥩' : '🥬') + ' ' + (pd.vr || '') + '%' : ''; return `<tr><td>${i+1}</td><td>${pd.s.join('→')}</td><td style="font-size:14px;">${b||'?'}</td><td>${pd.t}</td><td>🟢${vc2} 🔴${mc2} ${ei}</td></tr>`; }).join('')}</table>`; }
+    async function clearPatterns() { const gk = document.getElementById('patternGameSelect').value; if (!gk) return alert('اختر'); if (!confirm('مسح؟')) return; const ap = JSON.parse(localStorage.getItem('kf_pat') || '{}'); ap[gk] = { n: {}, v: {} }; localStorage.setItem('kf_pat', JSON.stringify(ap)); if (isOnline && db) db.ref('pat/' + gk).set({ n: {}, v: {} }).catch(() => {}); loadPatterns(); }
+
+    async function cpw() { const inp = document.getElementById('passInput').value.trim(); if (!inp) return; document.getElementById('loginError').textContent = ''; if (inp === ADMIN) { document.getElementById('passInput').value = ''; showScreen('adminScreen'); return; } let pl = ls('kf_pl', {}); if (!Object.keys(pl).length) { pl['player01'] = { id: 'player01', key: 'Khali2024', mode: 'fixed', maxHours: 0, maxDays: 0, ld: null, ca: null }; ss('kf_pl', pl); } let found = null; for (const p of Object.values(pl)) { if ([p.key + '_master', p.key + '_static', gtk(p.key, p.mode), p.key].includes(inp)) { found = p; break; } } if (!found) { document.getElementById('loginError').textContent = '❌ خطأ'; return; } if (cex(found).ex) { document.getElementById('loginError').textContent = '⏰ منتهي'; return; } if (found.ld && found.ld !== devId) { document.getElementById('loginError').textContent = '🚫 جهاز آخر'; return; } if (!found.ld) { found.ld = devId; found.ca = found.ca || new Date().toISOString(); pl[found.id] = found; ss('kf_pl', pl); if (isOnline && db) db.ref('players/' + found.id).set(found).catch(() => {}); } cu = found; document.getElementById('selectUser').textContent = '👤 ' + found.id; document.getElementById('passInput').value = ''; showScreen('gameSelectScreen'); }
+
+    function initFB() { try { if (!firebase.apps.length) firebase.initializeApp(fc); db = firebase.database(); firebase.database().ref('.info/connected').on('value', s => { isOnline = s.val() === true; document.querySelectorAll('#connectionStatus,#adminConnStatus').forEach(el => { if (el) el.textContent = isOnline ? '🟢 متصل' : '🔴 غير متصل'; }); }); db.ref('ads').on('value', s => { if (s.val()) { ADS = s.val(); ss('kf_ads', ADS); refAds(); } }); db.ref('games').on('value', s => { if (s.val()) { G = s.val(); ss('kf_games', G); buildGC(); } }); db.ref('players').on('value', s => { if (s.val()) { ss('kf_pl', s.val()); rpl(); } }); } catch (e) {} }
+    async function init() { initFB(); loadCameraModels(); await buildGC(); refAds(); showFullscreenAd(); document.getElementById('passInput').addEventListener('keydown', e => { if (e.key === 'Enter') cpw(); }); setInterval(() => { if (cg && isOnline) syncAllToCloud(); }, 30000); window.addEventListener('beforeunload', () => { if (cg) syncAllToCloud(); if (cameraStream) cameraStream.getTracks().forEach(t => t.stop()); }); }
+    document.addEventListener('DOMContentLoaded', init);
+    </script>
 </body>
 </html>
